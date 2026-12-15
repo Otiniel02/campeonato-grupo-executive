@@ -59,8 +59,9 @@ import {
   uploadsDir,
 } from './db.mjs';
 
-const PORT = Number(process.env.PORT || 3001);
-const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' ? '0.0.0.0' : '127.0.0.1');
+const PORT = process.env.PORT || 3001;
+const IS_PASSENGER = typeof PhusionPassenger !== 'undefined' || Boolean(process.env.PASSENGER_APP_ENV);
+const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' || IS_PASSENGER ? undefined : '127.0.0.1');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const VALID_GAMES = new Set(['matraquilhos', 'xadrez', 'damas', 'tenis-de-mesa']);
 
@@ -231,11 +232,14 @@ export const server = http.createServer(async (req, res) => {
     return res.end();
   }
 
-  const url = new URL(req.url, `http://${req.headers.host || `${HOST}:${PORT}`}`);
+  const url = new URL(req.url, `http://${req.headers.host || `127.0.0.1:${PORT}`}`);
   const pathname = url.pathname;
   const secureCookie = isSecureRequest(req);
 
   try {
+    if (pathname.startsWith('/api/')) {
+      await ensureDbReady();
+    }
     // ==================== STATIC UPLOADS ====================
     if (req.method === 'GET' && pathname.startsWith('/api/uploads/')) {
       const filename = path.basename(decodeURIComponent(pathname.replace('/api/uploads/', '')));
@@ -955,19 +959,35 @@ export const server = http.createServer(async (req, res) => {
   }
 });
 
-async function start() {
-  await initDatabase();
-  server.listen(PORT, HOST, () => {
-    console.log(
-      `API Grupo Executive (${getDriverName()}: ${getDatabaseDescriptor()}) operacional em http://${HOST}:${PORT}`
-    );
-  });
+let dbInitPromise = null;
+function ensureDbReady() {
+  if (!dbInitPromise) {
+    dbInitPromise = initDatabase().catch((err) => {
+      dbInitPromise = null;
+      throw err;
+    });
+  }
+  return dbInitPromise;
 }
 
-start().catch((err) => {
-  console.error('[Startup Error] Falha ao iniciar servidor / base de dados:', err);
-  process.exit(1);
-});
+// Inicia ligação à BD em paralelo e abre o servidor imediatamente (compatível com cPanel Passenger)
+ensureDbReady()
+  .then(() => {
+    console.log(`Base de dados pronta (${getDriverName()}: ${getDatabaseDescriptor()})`);
+  })
+  .catch((err) => {
+    console.error('[DB Init Error]', err);
+  });
+
+const onListen = () => {
+  console.log(`API Grupo Executive operacional na porta ${PORT}`);
+};
+
+if (HOST) {
+  server.listen(PORT, HOST, onListen);
+} else {
+  server.listen(PORT, onListen);
+}
 
 async function shutdown() {
   server.close(async () => {
