@@ -11,7 +11,7 @@ Este projecto está preparado para ser publicado no **GitHub** e instalado direc
 Crie um repositório vazio no GitHub (ex.: `campeonato-grupo-executive`) e execute na pasta do projecto:
 
 ```bash
-git remote add origin https://github.com/SEU_UTILIZADOR/campeonato-grupo-executive.git
+git remote add origin https://github.com/Otiniel02/campeonato-grupo-executive.git
 git branch -M main
 git push -u origin main
 ```
