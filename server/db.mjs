@@ -600,6 +600,12 @@ export async function updateUserRecord(id, fields) {
 }
 
 export async function deleteUserRecord(id) {
+  const existing = await findUserById(id);
+  if (!existing) return false;
+  await execute(
+    'DELETE FROM registrations WHERE user_id = ? OR LOWER(TRIM(full_name)) = LOWER(TRIM(?))',
+    [id, existing.full_name]
+  );
   const res = await execute('DELETE FROM users WHERE id = ?', [id]);
   return res.changes > 0;
 }
