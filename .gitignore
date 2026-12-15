@@ -1,6 +1,5 @@
-# Dependências e builds locais
+# Dependências e cache TypeScript
 node_modules/
-dist/
 *.tsbuildinfo
 
 # Variáveis de ambiente e segredos (NUNCA enviar .env para o GitHub)
