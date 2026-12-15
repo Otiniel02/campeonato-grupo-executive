@@ -1,10 +1,15 @@
 import React, { useEffect, useState } from 'react';
 import {
   Ban,
+  Check,
   CheckCircle2,
+  Copy,
   Edit3,
   Eye,
+  EyeOff,
+  KeyRound,
   Loader2,
+  RefreshCw,
   Search,
   Shield,
   Trash2,
@@ -59,6 +64,13 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
   const [phone, setPhone] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Password reset modal state (admin-only responsibility)
+  const [resetPwdUser, setResetPwdUser] = useState<AdminUserListItem | null>(null);
+  const [resetPwdValue, setResetPwdValue] = useState('');
+  const [resetPwdShow, setResetPwdShow] = useState(true);
+  const [resetPwdSaving, setResetPwdSaving] = useState(false);
+  const [resetPwdCopied, setResetPwdCopied] = useState(false);
+
   // Detail modal state
   const [detailLoading, setDetailLoading] = useState(false);
   const [detailData, setDetailData] = useState<{
@@ -109,6 +121,78 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
     setPassword('');
     setPhone(u.phone || '');
     setFormOpen(true);
+  };
+
+  const generateStrongPassword = () => {
+    const upper = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const lower = 'abcdefghjkmnpqrstuvwxyz';
+    const digits = '23456789';
+    const symbols = '!@#';
+    const pick = (pool: string) => pool[Math.floor(Math.random() * pool.length)];
+    const chars = [
+      pick(upper),
+      pick(upper),
+      pick(lower),
+      pick(lower),
+      pick(lower),
+      pick(digits),
+      pick(digits),
+      pick(digits),
+      pick(symbols),
+      pick(lower),
+    ];
+    for (let i = chars.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+    return chars.join('');
+  };
+
+  const openResetPasswordModal = (u: AdminUserListItem) => {
+    setResetPwdUser(u);
+    setResetPwdValue(generateStrongPassword());
+    setResetPwdShow(true);
+    setResetPwdCopied(false);
+  };
+
+  const handleCopyResetPassword = async () => {
+    if (!resetPwdValue) return;
+    try {
+      await navigator.clipboard.writeText(resetPwdValue);
+      setResetPwdCopied(true);
+      setTimeout(() => setResetPwdCopied(false), 2000);
+    } catch {
+      showMsg('err', 'Não foi possível copiar automaticamente. Selecciona e copia manualmente.');
+    }
+  };
+
+  const handleConfirmAdminPasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!resetPwdUser) return;
+    if (
+      resetPwdValue.length < 8 ||
+      !/[A-Za-zÀ-ÿ]/.test(resetPwdValue) ||
+      !/[0-9]/.test(resetPwdValue)
+    ) {
+      showMsg('err', 'A nova palavra-passe deve ter pelo menos 8 caracteres, incluindo letra e número.');
+      return;
+    }
+    setResetPwdSaving(true);
+    try {
+      await updateAdminUserApi(resetPwdUser.id, { password: resetPwdValue });
+      showMsg(
+        'ok',
+        `Nova palavra-passe definida para ${resetPwdUser.fullName}. Partilha-a de forma segura com o utilizador.`
+      );
+      setResetPwdUser(null);
+      setResetPwdValue('');
+      await loadUsers();
+      onDataChanged();
+    } catch (err) {
+      showMsg('err', err instanceof Error ? err.message : 'Erro ao redefinir palavra-passe.');
+    } finally {
+      setResetPwdSaving(false);
+    }
   };
 
   const handleSaveUser = async (e: React.FormEvent) => {
@@ -360,6 +444,14 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                           >
                             <Edit3 size={14} />
                           </button>
+                          <button
+                            type="button"
+                            onClick={() => openResetPasswordModal(u)}
+                            title="Redefinir palavra-passe"
+                            className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-200 text-neutral-600 hover:border-[#111317] hover:bg-[#111317] hover:text-white transition-colors"
+                          >
+                            <KeyRound size={14} />
+                          </button>
                           {!isSelf && (
                             <>
                               <button
@@ -525,6 +617,137 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                 >
                   {saving && <Loader2 size={14} className="animate-spin" />}
                   <span>{editingUser ? 'Guardar Alterações' : 'Criar Conta'}</span>
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ADMIN RESET PASSWORD MODAL */}
+      {resetPwdUser && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#0f1115]/70 p-4 backdrop-blur-sm"
+          onClick={() => !resetPwdSaving && setResetPwdUser(null)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-neutral-200 bg-white p-6 shadow-xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="mb-4 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#111317] text-white">
+                  <KeyRound size={16} />
+                </span>
+                <div>
+                  <h3 className="text-base font-extrabold text-[#111317]">
+                    Redefinir Palavra-passe
+                  </h3>
+                  <p className="text-[11px] text-neutral-500">
+                    {resetPwdUser.fullName} · {resetPwdUser.email}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={resetPwdSaving}
+                onClick={() => setResetPwdUser(null)}
+                className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 hover:bg-neutral-200"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <form onSubmit={handleConfirmAdminPasswordReset} className="space-y-4">
+              <div>
+                <div className="mb-1.5 flex items-center justify-between">
+                  <label className="text-xs font-bold text-[#111317]">Nova palavra-passe</label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setResetPwdValue(generateStrongPassword());
+                      setResetPwdCopied(false);
+                    }}
+                    className="inline-flex items-center gap-1 text-[11px] font-bold text-neutral-600 hover:text-[#111317]"
+                  >
+                    <RefreshCw size={12} />
+                    <span>Gerar outra</span>
+                  </button>
+                </div>
+                <div className="flex items-center gap-2">
+                  <div className="relative flex-1">
+                    <input
+                      type={resetPwdShow ? 'text' : 'password'}
+                      value={resetPwdValue}
+                      onChange={(e) => {
+                        setResetPwdValue(e.target.value);
+                        setResetPwdCopied(false);
+                      }}
+                      required
+                      placeholder="Mínimo 8 caracteres (letras e números)"
+                      className="h-10 w-full rounded-lg border border-neutral-300 bg-white pl-3 pr-9 font-mono text-xs font-bold text-[#111317] outline-none focus:border-[#111317]"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setResetPwdShow((prev) => !prev)}
+                      aria-label={resetPwdShow ? 'Ocultar' : 'Mostrar'}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#111317]"
+                    >
+                      {resetPwdShow ? <EyeOff size={15} /> : <Eye size={15} />}
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyResetPassword}
+                    className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-neutral-300 bg-[#f7f8fa] px-3 text-xs font-bold text-[#111317] hover:bg-neutral-200/70"
+                  >
+                    {resetPwdCopied ? <Check size={14} /> : <Copy size={14} />}
+                    <span>{resetPwdCopied ? 'Copiada' : 'Copiar'}</span>
+                  </button>
+                </div>
+
+                <div className="mt-2 flex flex-wrap gap-3 text-[11px] font-semibold">
+                  <span
+                    className={
+                      resetPwdValue.length >= 8 ? 'text-emerald-700' : 'text-neutral-400'
+                    }
+                  >
+                    ● Mínimo 8 caracteres
+                  </span>
+                  <span
+                    className={
+                      /[A-Za-zÀ-ÿ]/.test(resetPwdValue) && /[0-9]/.test(resetPwdValue)
+                        ? 'text-emerald-700'
+                        : 'text-neutral-400'
+                    }
+                  >
+                    ● Letras e números
+                  </span>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] px-3.5 py-2.5 text-[11px] leading-relaxed text-neutral-600">
+                Ao guardar, a palavra-passe anterior deixa de ser válida e todas as sessões activas
+                deste utilizador serão encerradas. Copia a nova palavra-passe para entregá-la ao
+                colaborador.
+              </div>
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={resetPwdSaving}
+                  onClick={() => setResetPwdUser(null)}
+                  className="h-10 rounded-lg border border-neutral-300 px-4 text-xs font-bold text-[#111317]"
+                >
+                  Cancelar
+                </button>
+                <button
+                  type="submit"
+                  disabled={resetPwdSaving}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-[#111317] px-5 text-xs font-bold text-white hover:bg-[#242830] disabled:opacity-60"
+                >
+                  {resetPwdSaving && <Loader2 size={14} className="animate-spin" />}
+                  <span>Guardar Nova Senha</span>
                 </button>
               </div>
             </form>

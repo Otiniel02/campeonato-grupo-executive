@@ -16,11 +16,9 @@ import {
 import { closeAdapter, getDatabaseDescriptor, getDriverName } from './dbAdapter.mjs';
 import {
   computeRankings,
-  consumePasswordReset,
   countAdmins,
   createContactMessage,
   createMatchResult,
-  createPasswordReset,
   createRegistration,
   createSession,
   createUser,
@@ -377,54 +375,13 @@ export const server = http.createServer(async (req, res) => {
       );
     }
 
-    if (req.method === 'POST' && pathname === '/api/auth/forgot-password') {
-      const body = await readJsonBody(req);
-      const email = String(body.email || '').trim().toLowerCase();
-      if (!validateEmail(email)) {
-        return sendJson(res, 400, { error: 'Indica um endereço de e-mail válido.' });
-      }
-
-      const user = await findUserByEmail(email);
-      if (!user || user.status !== 'active') {
-        return sendJson(res, 200, {
-          ok: true,
-          message:
-            'Se o endereço corresponder a uma conta activa, foi gerado um código de recuperação válido por 15 minutos.',
-        });
-      }
-
-      const reset = await createPasswordReset(user.id);
-      console.log(`[Recuperação de Palavra-passe] ${email} -> Código: ${reset.code}`);
-      return sendJson(res, 200, {
-        ok: true,
-        message: 'Código de recuperação gerado com sucesso (válido por 15 minutos).',
-        verificationPreviewCode: reset.code,
-        expiresAt: reset.expiresAt,
-      });
-    }
-
-    if (req.method === 'POST' && pathname === '/api/auth/reset-password') {
-      const body = await readJsonBody(req);
-      const email = String(body.email || '').trim().toLowerCase();
-      const code = String(body.code || '').trim();
-      const newPassword = String(body.newPassword || '');
-
-      if (!validateEmail(email) || code.length < 6) {
-        return sendJson(res, 400, { error: 'Indica o e-mail e o código de 6 dígitos.' });
-      }
-      const pwdErr = validatePasswordStrength(newPassword);
-      if (pwdErr) {
-        return sendJson(res, 400, { error: pwdErr });
-      }
-
-      const result = await consumePasswordReset(email, code, newPassword);
-      if (!result.ok) {
-        return sendJson(res, 400, { error: result.error });
-      }
-
-      return sendJson(res, 200, {
-        ok: true,
-        message: 'Palavra-passe actualizada com sucesso. Já podes iniciar sessão.',
+    if (
+      req.method === 'POST' &&
+      (pathname === '/api/auth/forgot-password' || pathname === '/api/auth/reset-password')
+    ) {
+      return sendJson(res, 403, {
+        error:
+          'A recuperação automática de palavra-passe está desactivada. Contacta um administrador para definir uma nova palavra-passe.',
       });
     }
 
@@ -709,6 +666,11 @@ export const server = http.createServer(async (req, res) => {
       }
 
       const updated = await updateUserRecord(id, body);
+      const passwordChanged = Boolean(body.password);
+      if (passwordChanged && id !== admin.id) {
+        await revokeAllUserSessions(id);
+      }
+
       const summaryParts = [];
       if (body.status && body.status !== target.status) {
         summaryParts.push(body.status === 'blocked' ? 'conta bloqueada' : 'conta reactivada');
@@ -718,12 +680,22 @@ export const server = http.createServer(async (req, res) => {
           `perfil alterado para ${body.role === 'admin' ? 'Administrador' : 'Utilizador'}`
         );
       }
-      const actionLabel =
-        summaryParts.length > 0
+      if (passwordChanged) {
+        summaryParts.push('nova palavra-passe definida pelo administrador');
+      }
+
+      const isPasswordOnlyReset =
+        passwordChanged &&
+        Object.keys(body).every((k) => k === 'password');
+
+      const actionType = isPasswordOnlyReset ? 'PALAVRA_PASSE_REDEFINIDA' : 'UTILIZADOR_ACTUALIZADO';
+      const actionLabel = isPasswordOnlyReset
+        ? `Redefinida a palavra-passe de ${updated.fullName} (${updated.email}).`
+        : summaryParts.length > 0
           ? `Actualizado utilizador ${updated.fullName} (${summaryParts.join(', ')}).`
           : `Editados os dados de ${updated.fullName}.`;
 
-      await logAdminAction(admin, 'UTILIZADOR_ACTUALIZADO', 'utilizador', id, actionLabel);
+      await logAdminAction(admin, actionType, 'utilizador', id, actionLabel);
       return sendJson(res, 200, { user: updated });
     }
 

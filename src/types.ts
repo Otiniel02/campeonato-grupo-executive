@@ -10,7 +10,6 @@ export type NavTab =
   | 'inscricao'
   | 'entrar'
   | 'registar'
-  | 'recuperar'
   | 'painel'
   | 'admin';
 

@@ -129,28 +129,6 @@ export async function logoutUserApi(): Promise<void> {
   await apiRequest('/api/auth/logout', { method: 'POST' });
 }
 
-export async function forgotPasswordApi(email: string): Promise<{
-  ok: boolean;
-  message: string;
-  verificationPreviewCode?: string;
-}> {
-  return apiRequest('/api/auth/forgot-password', {
-    method: 'POST',
-    body: JSON.stringify({ email }),
-  });
-}
-
-export async function resetPasswordApi(payload: {
-  email: string;
-  code: string;
-  newPassword: string;
-}): Promise<{ ok: boolean; message: string }> {
-  return apiRequest('/api/auth/reset-password', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
-}
-
 // ==================== USER DASHBOARD & PROFILE ====================
 export async function fetchUserDashboardApi(): Promise<UserDashboardData> {
   return apiRequest<UserDashboardData>('/api/dashboard/me');

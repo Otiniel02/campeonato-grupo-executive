@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
   Lock,
   Mail,
@@ -14,17 +13,12 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { DEPARTMENTS } from '../data/championshipData';
-import {
-  forgotPasswordApi,
-  loginUserApi,
-  registerUserApi,
-  resetPasswordApi,
-} from '../services/api';
+import { loginUserApi, registerUserApi } from '../services/api';
 import { GameId, GameInfo, NavTab, PublicSettings, User } from '../types';
 import { ExecutiveLogo } from './ExecutiveLogo';
 
 interface AuthPageProps {
-  mode: 'entrar' | 'registar' | 'recuperar';
+  mode: 'entrar' | 'registar';
   logoUrl: string;
   games: GameInfo[];
   publicSettings: PublicSettings;
@@ -51,20 +45,11 @@ export const AuthPages: React.FC<AuthPageProps> = ({
   const [favoriteGame, setFavoriteGame] = useState<GameId>('matraquilhos');
   const [confirmPassword, setConfirmPassword] = useState('');
 
-  // Reset state
-  const [resetStep, setResetStep] = useState<'request' | 'confirm' | 'done'>('request');
-  const [resetCode, setResetCode] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [previewCode, setPreviewCode] = useState<string | null>(null);
-  const [infoMessage, setInfoMessage] = useState<string | null>(null);
-
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const clearFeedback = () => {
     setError(null);
-    setInfoMessage(null);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -122,65 +107,8 @@ export const AuthPages: React.FC<AuthPageProps> = ({
     }
   };
 
-  const handleRequestReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    clearFeedback();
-    if (!email.trim().includes('@')) {
-      setError('Indica um endereço de e-mail válido.');
-      return;
-    }
-    setLoading(true);
-    try {
-      const res = await forgotPasswordApi(email.trim());
-      setInfoMessage(res.message);
-      setPreviewCode(res.verificationPreviewCode || null);
-      if (res.verificationPreviewCode) {
-        setResetCode(res.verificationPreviewCode);
-      }
-      setResetStep('confirm');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao solicitar recuperação.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleConfirmReset = async (e: React.FormEvent) => {
-    e.preventDefault();
-    clearFeedback();
-    if (resetCode.trim().length < 6) {
-      setError('Introduz o código de 6 dígitos.');
-      return;
-    }
-    if (newPassword.length < 8 || !/[A-Za-zÀ-ÿ]/.test(newPassword) || !/[0-9]/.test(newPassword)) {
-      setError('A nova palavra-passe deve ter pelo menos 8 caracteres, incluindo letra e número.');
-      return;
-    }
-    if (newPassword !== confirmNewPassword) {
-      setError('As palavras-passe não coincidem.');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      const res = await resetPasswordApi({
-        email: email.trim(),
-        code: resetCode.trim(),
-        newPassword,
-      });
-      setInfoMessage(res.message);
-      setResetStep('done');
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao redefinir palavra-passe.');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const pwdHasLen = (mode === 'recuperar' ? newPassword : password).length >= 8;
-  const pwdHasMix =
-    /[A-Za-zÀ-ÿ]/.test(mode === 'recuperar' ? newPassword : password) &&
-    /[0-9]/.test(mode === 'recuperar' ? newPassword : password);
+  const pwdHasLen = password.length >= 8;
+  const pwdHasMix = /[A-Za-zÀ-ÿ]/.test(password) && /[0-9]/.test(password);
 
   return (
     <section className="py-10 sm:py-14">
@@ -212,17 +140,6 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                 </p>
               </>
             )}
-
-            {mode === 'recuperar' && (
-              <>
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111317]">
-                  Recuperar Palavra-passe
-                </h1>
-                <p className="mt-1 text-xs sm:text-sm text-neutral-500">
-                  Define uma nova palavra-passe de forma segura em dois passos.
-                </p>
-              </>
-            )}
           </div>
 
           {error && (
@@ -232,13 +149,6 @@ export const AuthPages: React.FC<AuthPageProps> = ({
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
-            </div>
-          )}
-
-          {infoMessage && (
-            <div className="mb-4 flex items-start gap-2.5 rounded-xl border border-neutral-200 bg-[#f4f5f8] px-3.5 py-2.5 text-xs font-semibold text-[#111317]">
-              <CheckCircle2 size={16} className="mt-0.5 shrink-0" />
-              <span>{infoMessage}</span>
             </div>
           )}
 
@@ -270,20 +180,9 @@ export const AuthPages: React.FC<AuthPageProps> = ({
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-bold text-[#111317]">Palavra-passe</label>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearFeedback();
-                      setResetStep('request');
-                      onNavigate('recuperar');
-                    }}
-                    className="text-xs font-semibold text-neutral-500 transition-colors hover:text-[#111317]"
-                  >
-                    Esqueceste-te da palavra-passe?
-                  </button>
-                </div>
+                <label className="mb-1.5 block text-xs font-bold text-[#111317]">
+                  Palavra-passe
+                </label>
                 <div className="relative">
                   <Lock
                     size={16}
@@ -329,6 +228,12 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                   </>
                 )}
               </button>
+
+              <div className="rounded-xl border border-neutral-200/90 bg-[#f7f8fa] px-3.5 py-2.5 text-center text-[11px] leading-relaxed text-neutral-600">
+                Perdeste a palavra-passe? Contacta um{' '}
+                <strong className="font-bold text-[#111317]">administrador</strong> para definir um
+                novo acesso.
+              </div>
 
               {publicSettings.allowUserSignup && (
                 <p className="pt-2 text-center text-xs text-neutral-500">
@@ -512,167 +417,6 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                     </button>
                   </p>
                 </form>
-              )}
-            </>
-          )}
-
-          {/* ==================== PASSWORD RECOVERY ==================== */}
-          {mode === 'recuperar' && (
-            <>
-              {resetStep === 'request' && (
-                <form onSubmit={handleRequestReset} className="space-y-4" noValidate>
-                  <div>
-                    <label className="mb-1.5 block text-xs font-bold text-[#111317]">
-                      E-mail da conta
-                    </label>
-                    <div className="relative">
-                      <Mail
-                        size={16}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-400"
-                      />
-                      <input
-                        type="email"
-                        value={email}
-                        onChange={(e) => {
-                          setEmail(e.target.value);
-                          clearFeedback();
-                        }}
-                        placeholder="nome@grupoexecutive.pt"
-                        required
-                        className="h-11 w-full rounded-lg border border-neutral-300 bg-white pl-10 pr-3.5 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
-                      />
-                    </div>
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111317] px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#242830] disabled:opacity-60"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin" />
-                        <span>A gerar código...</span>
-                      </>
-                    ) : (
-                      <>
-                        <KeyRound size={16} />
-                        <span>Gerar Código de Recuperação</span>
-                      </>
-                    )}
-                  </button>
-                </form>
-              )}
-
-              {resetStep === 'confirm' && (
-                <form onSubmit={handleConfirmReset} className="space-y-3.5" noValidate>
-                  {previewCode && (
-                    <div className="rounded-xl border border-dashed border-neutral-300 bg-[#f7f8fa] p-3.5 text-center">
-                      <span className="block text-[11px] font-bold uppercase tracking-wider text-neutral-500">
-                        Código de Verificação (Ambiente Interno)
-                      </span>
-                      <strong className="mt-1 block text-xl font-extrabold tracking-[0.25em] text-[#111317]">
-                        {previewCode}
-                      </strong>
-                    </div>
-                  )}
-
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
-                      Código de 6 dígitos
-                    </label>
-                    <input
-                      type="text"
-                      value={resetCode}
-                      onChange={(e) => setResetCode(e.target.value)}
-                      placeholder="000000"
-                      maxLength={6}
-                      required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-center text-base font-extrabold tracking-[0.2em] text-[#111317] outline-none focus:border-[#111317]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
-                      Nova palavra-passe
-                    </label>
-                    <input
-                      type="password"
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="Mínimo 8 caracteres (letras e números)"
-                      required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
-                      Confirmar nova palavra-passe
-                    </label>
-                    <input
-                      type="password"
-                      value={confirmNewPassword}
-                      onChange={(e) => setConfirmNewPassword(e.target.value)}
-                      placeholder="Repete a nova palavra-passe"
-                      required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
-                    />
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111317] px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#242830] disabled:opacity-60"
-                  >
-                    {loading ? (
-                      <>
-                        <Loader2 size={16} className="animate-spin" />
-                        <span>A actualizar...</span>
-                      </>
-                    ) : (
-                      <span>Redefinir Palavra-passe</span>
-                    )}
-                  </button>
-                </form>
-              )}
-
-              {resetStep === 'done' && (
-                <div className="space-y-4 text-center">
-                  <div className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-[#111317] text-white">
-                    <CheckCircle2 size={24} />
-                  </div>
-                  <p className="text-sm font-semibold text-neutral-700">
-                    A tua palavra-passe foi actualizada com sucesso.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      clearFeedback();
-                      setResetStep('request');
-                      onNavigate('entrar');
-                    }}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111317] px-5 text-sm font-bold text-white hover:bg-[#242830]"
-                  >
-                    <span>Ir para Iniciar Sessão</span>
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              )}
-
-              {resetStep !== 'done' && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    clearFeedback();
-                    setResetStep('request');
-                    onNavigate('entrar');
-                  }}
-                  className="mt-4 inline-flex w-full items-center justify-center gap-1.5 text-xs font-bold text-neutral-500 hover:text-[#111317]"
-                >
-                  <ArrowLeft size={14} />
-                  <span>Voltar ao início de sessão</span>
-                </button>
               )}
             </>
           )}

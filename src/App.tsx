@@ -42,7 +42,7 @@ const PATH_TO_TAB: Record<string, NavTab> = {
   '/inscricao': 'inscricao',
   '/entrar': 'entrar',
   '/registar': 'registar',
-  '/recuperar': 'recuperar',
+  '/recuperar': 'entrar',
   '/painel': 'painel',
   '/admin': 'admin',
 };
@@ -57,7 +57,6 @@ const TAB_TO_PATH: Record<NavTab, string> = {
   inscricao: '/inscricao',
   entrar: '/entrar',
   registar: '/registar',
-  recuperar: '/recuperar',
   painel: '/painel',
   admin: '/admin',
 };
@@ -347,7 +346,7 @@ export function App() {
           />
         )}
 
-        {(activeTab === 'entrar' || activeTab === 'registar' || activeTab === 'recuperar') && (
+        {(activeTab === 'entrar' || activeTab === 'registar') && (
           <AuthPages
             mode={activeTab}
             logoUrl={cms.brand.logoUrl}
