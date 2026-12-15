@@ -234,253 +234,20 @@ const MYSQL_SCHEMA = [
   ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
 ];
 
-// ==================== INITIAL SEED DATA ====================
-const SEED_USERS = [
-  {
-    id: 'usr-admin-1',
-    fullName: 'Ana Magalhães',
-    email: 'admin@grupoexecutive.pt',
-    password: 'Executive2026!',
-    department: 'Direção & Estratégia',
-    role: 'admin',
-    status: 'active',
-    phone: '+351 912 300 100',
-    bio: 'Coordenação geral dos Campeonatos Internos do Grupo Executive.',
-    favoriteGame: 'xadrez',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-1',
-    fullName: 'Otiniel Sousa',
-    email: 'otiniel.sousa@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Tecnologia (TI)',
-    role: 'user',
-    status: 'active',
-    phone: '+351 914 220 811',
-    bio: 'Entusiasta de matraquilhos e ténis de mesa.',
-    favoriteGame: 'matraquilhos',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-2',
-    fullName: 'Mariana Costa',
-    email: 'mariana.costa@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Design & Produto',
-    role: 'user',
-    status: 'active',
-    phone: '+351 918 441 205',
-    bio: 'Dupla imbatível em matraquilhos e apaixonada por xadrez rápido.',
-    favoriteGame: 'matraquilhos',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-3',
-    fullName: 'Rui Almeida',
-    email: 'rui.almeida@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Operações & Logística',
-    role: 'user',
-    status: 'active',
-    phone: '+351 916 102 334',
-    bio: 'Jogador habitual de xadrez em ritmo rápido.',
-    favoriteGame: 'xadrez',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-4',
-    fullName: 'Inês Oliveira',
-    email: 'ines.oliveira@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Marketing & Comunicação',
-    role: 'user',
-    status: 'active',
-    phone: '+351 919 885 112',
-    bio: 'Focada no torneio de damas e no espírito de equipa.',
-    favoriteGame: 'damas',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-5',
-    fullName: 'João Pereira',
-    email: 'joao.pereira@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Comercial & Vendas',
-    role: 'user',
-    status: 'active',
-    phone: '+351 913 774 609',
-    bio: 'Competidor de ténis de mesa e defensor do desportivismo.',
-    favoriteGame: 'tenis-de-mesa',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-6',
-    fullName: 'Beatriz Santos',
-    email: 'beatriz.santos@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Recursos Humanos',
-    role: 'user',
-    status: 'active',
-    phone: '+351 915 620 410',
-    bio: 'A representar Recursos Humanos em ténis de mesa e damas.',
-    favoriteGame: 'tenis-de-mesa',
-    avatarUrl: null,
-  },
-  {
-    id: 'usr-7',
-    fullName: 'Tiago Martins',
-    email: 'tiago.martins@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Tecnologia (TI)',
-    role: 'user',
-    status: 'active',
-    phone: '+351 917 509 988',
-    bio: 'Ataque nos matraquilhos e estratégia no tabuleiro.',
-    favoriteGame: 'matraquilhos',
-    avatarUrl: '/images/avatar-tiago.png',
-  },
-  {
-    id: 'usr-8',
-    fullName: 'Diogo Ferreira',
-    email: 'diogo.ferreira@grupoexecutive.pt',
-    password: 'Participante2026!',
-    department: 'Tecnologia (TI)',
-    role: 'user',
-    status: 'active',
-    phone: '+351 911 234 567',
-    bio: 'Defesa sólido em matraquilhos.',
-    favoriteGame: 'matraquilhos',
-    avatarUrl: null,
-  },
-];
-
-const SEED_REGISTRATIONS = [
-  {
-    id: 'seed-1',
-    code: 'EXC-2026-101',
-    userId: 'usr-2',
-    fullName: 'Mariana Costa',
-    department: 'Design & Produto',
-    gameId: 'matraquilhos',
-    participationType: 'dupla',
-    partnerName: 'Diogo Ferreira',
-    partnerAvatarUrl: null,
-    experienceLevel: null,
-    preferredSlot: null,
-    status: 'Confirmada',
-    createdAt: '2026-12-05T10:15:00.000Z',
-  },
-  {
-    id: 'seed-2',
-    code: 'EXC-2026-102',
-    userId: 'usr-3',
-    fullName: 'Rui Almeida',
-    department: 'Operações & Logística',
-    gameId: 'xadrez',
-    participationType: 'individual',
-    partnerName: null,
-    partnerAvatarUrl: null,
-    experienceLevel: 'Avançado',
-    preferredSlot: 'Almoço (12h30 - 14h00)',
-    status: 'Confirmada',
-    createdAt: '2026-12-05T14:30:00.000Z',
-  },
-  {
-    id: 'seed-3',
-    code: 'EXC-2026-103',
-    userId: 'usr-4',
-    fullName: 'Inês Oliveira',
-    department: 'Marketing & Comunicação',
-    gameId: 'damas',
-    participationType: 'individual',
-    partnerName: null,
-    partnerAvatarUrl: null,
-    experienceLevel: 'Intermédio',
-    preferredSlot: 'Final do dia (17h30 - 19h00)',
-    status: 'Confirmada',
-    createdAt: '2026-12-06T09:45:00.000Z',
-  },
-  {
-    id: 'seed-4',
-    code: 'EXC-2026-104',
-    userId: 'usr-5',
-    fullName: 'João Pereira',
-    department: 'Comercial & Vendas',
-    gameId: 'tenis-de-mesa',
-    participationType: 'individual',
-    partnerName: null,
-    partnerAvatarUrl: null,
-    experienceLevel: 'Avançado',
-    preferredSlot: 'Almoço (12h30 - 14h00)',
-    status: 'Confirmada',
-    createdAt: '2026-12-06T16:10:00.000Z',
-  },
-  {
-    id: 'seed-5',
-    code: 'EXC-2026-105',
-    userId: 'usr-6',
-    fullName: 'Beatriz Santos',
-    department: 'Recursos Humanos',
-    gameId: 'tenis-de-mesa',
-    participationType: 'individual',
-    partnerName: null,
-    partnerAvatarUrl: null,
-    experienceLevel: 'Intermédio',
-    preferredSlot: 'Qualquer horário',
-    status: 'Confirmada',
-    createdAt: '2026-12-07T09:00:00.000Z',
-  },
-  {
-    id: 'seed-6',
-    code: 'EXC-2026-106',
-    userId: 'usr-1',
-    fullName: 'Otiniel Sousa',
-    department: 'Tecnologia (TI)',
-    gameId: 'matraquilhos',
-    participationType: 'dupla',
-    partnerName: 'Tiago Martins',
-    partnerAvatarUrl: '/images/avatar-tiago.png',
-    experienceLevel: null,
-    preferredSlot: null,
-    status: 'Confirmada',
-    createdAt: '2026-12-07T11:20:00.000Z',
-  },
-];
-
-const SEED_RESULTS = [
-  { id: 'res-1', userId: 'usr-1', gameId: 'matraquilhos', stage: 'Fase de Grupos · J1', opponentName: 'Mariana Costa & Diogo', scoreFor: 2, scoreAgainst: 1, scoreLabel: '2 - 1', outcome: 'vitoria', points: 3, playedAt: '2026-12-03', notes: 'Partida decisiva no 3.º set (7-5).' },
-  { id: 'res-2', userId: 'usr-1', gameId: 'tenis-de-mesa', stage: 'Fase de Grupos · J1', opponentName: 'Beatriz Santos', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-05', notes: 'Sets de 11-7 e 11-8.' },
-  { id: 'res-3', userId: 'usr-1', gameId: 'xadrez', stage: 'Ronda 1', opponentName: 'Rui Almeida', scoreFor: 0, scoreAgainst: 1, scoreLabel: '0 - 1', outcome: 'derrota', points: 0, playedAt: '2026-12-07', notes: 'Final equilibrado de torres.' },
-  { id: 'res-4', userId: 'usr-1', gameId: 'matraquilhos', stage: 'Fase de Grupos · J2', opponentName: 'João Pereira & Inês', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-09', notes: 'Excelente consistência defensiva.' },
-  { id: 'res-5', userId: 'usr-1', gameId: 'tenis-de-mesa', stage: 'Fase de Grupos · J2', opponentName: 'João Pereira', scoreFor: 1, scoreAgainst: 2, scoreLabel: '1 - 2', outcome: 'derrota', points: 0, playedAt: '2026-12-11', notes: 'Decidido nas vantagens (10-12).' },
-  { id: 'res-6', userId: 'usr-1', gameId: 'matraquilhos', stage: 'Quartos de Final', opponentName: 'Rui Almeida & Sofia', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-13', notes: 'Apuramento directo para as meias-finais.' },
-  { id: 'res-7', userId: 'usr-2', gameId: 'matraquilhos', stage: 'Fase de Grupos · J1', opponentName: 'Otiniel Sousa & Tiago', scoreFor: 1, scoreAgainst: 2, scoreLabel: '1 - 2', outcome: 'derrota', points: 0, playedAt: '2026-12-03', notes: 'Duelo muito renhido.' },
-  { id: 'res-8', userId: 'usr-2', gameId: 'matraquilhos', stage: 'Fase de Grupos · J2', opponentName: 'Inês Oliveira & Beatriz', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-06', notes: 'Vitória sólida.' },
-  { id: 'res-9', userId: 'usr-2', gameId: 'xadrez', stage: 'Ronda 1', opponentName: 'Inês Oliveira', scoreFor: 1, scoreAgainst: 0, scoreLabel: '1 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-08', notes: 'Xeque-mate em 28 lances.' },
-  { id: 'res-10', userId: 'usr-2', gameId: 'xadrez', stage: 'Ronda 2', opponentName: 'Tiago Martins', scoreFor: 1, scoreAgainst: 0, scoreLabel: '1 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-10', notes: 'Controlo total do centro.' },
-  { id: 'res-11', userId: 'usr-2', gameId: 'matraquilhos', stage: 'Quartos de Final', opponentName: 'Diogo Ferreira & João', scoreFor: 2, scoreAgainst: 1, scoreLabel: '2 - 1', outcome: 'vitoria', points: 3, playedAt: '2026-12-12', notes: 'Reviravolta no último set.' },
-  { id: 'res-12', userId: 'usr-2', gameId: 'xadrez', stage: 'Ronda 3', opponentName: 'Rui Almeida', scoreFor: 1, scoreAgainst: 1, scoreLabel: '½ - ½', outcome: 'empate', points: 1, playedAt: '2026-12-14', notes: 'Empate por repetição.' },
-  { id: 'res-13', userId: 'usr-3', gameId: 'xadrez', stage: 'Ronda 1', opponentName: 'Otiniel Sousa', scoreFor: 1, scoreAgainst: 0, scoreLabel: '1 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-07', notes: 'Abertura segura.' },
-  { id: 'res-14', userId: 'usr-3', gameId: 'xadrez', stage: 'Ronda 2', opponentName: 'João Pereira', scoreFor: 1, scoreAgainst: 0, scoreLabel: '1 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-09', notes: 'Vantagem posicional.' },
-  { id: 'res-15', userId: 'usr-3', gameId: 'damas', stage: 'Fase de Grupos · J1', opponentName: 'Tiago Martins', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-11', notes: 'Dupla captura decisiva.' },
-  { id: 'res-16', userId: 'usr-3', gameId: 'xadrez', stage: 'Ronda 3', opponentName: 'Mariana Costa', scoreFor: 1, scoreAgainst: 1, scoreLabel: '½ - ½', outcome: 'empate', points: 1, playedAt: '2026-12-14', notes: 'Partida técnica.' },
-  { id: 'res-17', userId: 'usr-4', gameId: 'damas', stage: 'Fase de Grupos · J1', opponentName: 'Beatriz Santos', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-04', notes: 'Controlo das diagonais.' },
-  { id: 'res-18', userId: 'usr-4', gameId: 'damas', stage: 'Fase de Grupos · J2', opponentName: 'Diogo Ferreira', scoreFor: 2, scoreAgainst: 1, scoreLabel: '2 - 1', outcome: 'vitoria', points: 3, playedAt: '2026-12-08', notes: 'Vitória no desempate.' },
-  { id: 'res-19', userId: 'usr-4', gameId: 'xadrez', stage: 'Ronda 1', opponentName: 'Mariana Costa', scoreFor: 0, scoreAgainst: 1, scoreLabel: '0 - 1', outcome: 'derrota', points: 0, playedAt: '2026-12-08', notes: 'Boa defesa inicial.' },
-  { id: 'res-20', userId: 'usr-4', gameId: 'damas', stage: 'Quartos de Final', opponentName: 'Rui Almeida', scoreFor: 2, scoreAgainst: 1, scoreLabel: '2 - 1', outcome: 'vitoria', points: 3, playedAt: '2026-12-13', notes: 'Passagem às meias-finais.' },
-  { id: 'res-21', userId: 'usr-5', gameId: 'tenis-de-mesa', stage: 'Fase de Grupos · J1', opponentName: 'Tiago Martins', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-04', notes: 'Serviço muito eficaz.' },
-  { id: 'res-22', userId: 'usr-5', gameId: 'tenis-de-mesa', stage: 'Fase de Grupos · J2', opponentName: 'Otiniel Sousa', scoreFor: 2, scoreAgainst: 1, scoreLabel: '2 - 1', outcome: 'vitoria', points: 3, playedAt: '2026-12-11', notes: 'Vitória suada.' },
-  { id: 'res-23', userId: 'usr-5', gameId: 'tenis-de-mesa', stage: 'Quartos de Final', opponentName: 'Beatriz Santos', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-13', notes: 'Ritmo elevado.' },
-  { id: 'res-24', userId: 'usr-6', gameId: 'tenis-de-mesa', stage: 'Fase de Grupos · J1', opponentName: 'Otiniel Sousa', scoreFor: 0, scoreAgainst: 2, scoreLabel: '0 - 2', outcome: 'derrota', points: 0, playedAt: '2026-12-05', notes: 'Bons pontos em rede.' },
-  { id: 'res-25', userId: 'usr-6', gameId: 'tenis-de-mesa', stage: 'Fase de Grupos · J2', opponentName: 'Diogo Ferreira', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-09', notes: 'Vitória clara.' },
-  { id: 'res-26', userId: 'usr-6', gameId: 'damas', stage: 'Fase de Grupos · J2', opponentName: 'Tiago Martins', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-12', notes: 'Final limpo.' },
-  { id: 'res-27', userId: 'usr-7', gameId: 'matraquilhos', stage: 'Fase de Grupos · J1', opponentName: 'Mariana Costa & Diogo', scoreFor: 2, scoreAgainst: 1, scoreLabel: '2 - 1', outcome: 'vitoria', points: 3, playedAt: '2026-12-03', notes: 'Dupla com Otiniel Sousa.' },
-  { id: 'res-28', userId: 'usr-7', gameId: 'matraquilhos', stage: 'Fase de Grupos · J2', opponentName: 'João Pereira & Inês', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-09', notes: 'Remates precisos.' },
-  { id: 'res-29', userId: 'usr-7', gameId: 'xadrez', stage: 'Ronda 2', opponentName: 'Mariana Costa', scoreFor: 0, scoreAgainst: 1, scoreLabel: '0 - 1', outcome: 'derrota', points: 0, playedAt: '2026-12-10', notes: 'Jogo dinâmico.' },
-  { id: 'res-30', userId: 'usr-8', gameId: 'matraquilhos', stage: 'Fase de Grupos · J2', opponentName: 'Inês Oliveira & Beatriz', scoreFor: 2, scoreAgainst: 0, scoreLabel: '2 - 0', outcome: 'vitoria', points: 3, playedAt: '2026-12-06', notes: 'Dupla com Mariana Costa.' },
-  { id: 'res-31', userId: 'usr-8', gameId: 'damas', stage: 'Fase de Grupos · J2', opponentName: 'Inês Oliveira', scoreFor: 1, scoreAgainst: 2, scoreLabel: '1 - 2', outcome: 'derrota', points: 0, playedAt: '2026-12-08', notes: 'Partida equilibrada.' },
-];
+// ==================== INITIAL SEED DATA (APENAS ADMINISTRADOR) ====================
+const DEFAULT_ADMIN_USER = {
+  id: 'usr-admin-1',
+  fullName: 'Ana Magalhães',
+  email: 'admin@grupoexecutive.pt',
+  password: 'Executive2026!',
+  department: 'Direção & Estratégia',
+  role: 'admin',
+  status: 'active',
+  phone: '+351 912 300 100',
+  bio: 'Coordenação geral dos Campeonatos Internos do Grupo Executive.',
+  favoriteGame: 'xadrez',
+  avatarUrl: null,
+};
 
 // Coluna chave de site_settings: `setting_key` em MySQL (evita palavra reservada `key`), `key` em SQLite legado
 function settingsKeyCol() {
@@ -518,138 +285,57 @@ export async function initDatabase() {
 
   const nowIso = new Date().toISOString();
 
-  // Seed users if empty
+  // Garante apenas a existência do utilizador administrativo inicial caso a tabela esteja vazia
   const usersCount = Number((await queryOne('SELECT COUNT(*) as total FROM users'))?.total ?? 0);
   if (usersCount === 0) {
-    for (const u of SEED_USERS) {
-      await execute(
-        `INSERT INTO users (
-          id, full_name, email, password_hash, department, role, status,
-          phone, bio, avatar_url, favorite_game, created_at, updated_at, last_login_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          u.id,
-          u.fullName,
-          u.email.toLowerCase(),
-          hashPassword(u.password),
-          u.department,
-          u.role,
-          u.status,
-          u.phone,
-          u.bio,
-          u.avatarUrl,
-          u.favoriteGame,
-          '2026-12-01T09:00:00.000Z',
-          '2026-12-01T09:00:00.000Z',
-          null,
-        ]
-      );
-    }
-  }
-
-  // Seed registrations if empty
-  const regCount = Number((await queryOne('SELECT COUNT(*) as total FROM registrations'))?.total ?? 0);
-  if (regCount === 0) {
-    for (const r of SEED_REGISTRATIONS) {
-      await execute(
-        `INSERT INTO registrations (
-          id, code, user_id, full_name, department, game_id, participation_type,
-          partner_name, partner_avatar_url, experience_level, preferred_slot, status, created_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          r.id,
-          r.code,
-          r.userId,
-          r.fullName,
-          r.department,
-          r.gameId,
-          r.participationType,
-          r.partnerName,
-          r.partnerAvatarUrl,
-          r.experienceLevel,
-          r.preferredSlot,
-          r.status,
-          r.createdAt,
-        ]
-      );
-    }
-  } else {
-    await execute(`
-      UPDATE registrations
-      SET user_id = (
-        SELECT u.id FROM users u WHERE LOWER(TRIM(u.full_name)) = LOWER(TRIM(registrations.full_name)) LIMIT 1
-      )
-      WHERE user_id IS NULL
-    `);
-  }
-
-  // Seed match results if empty
-  const resultsCount = Number(
-    (await queryOne('SELECT COUNT(*) as total FROM match_results'))?.total ?? 0
-  );
-  if (resultsCount === 0) {
-    for (const m of SEED_RESULTS) {
-      await execute(
-        `INSERT INTO match_results (
-          id, user_id, game_id, stage, opponent_name, score_for, score_against,
-          score_label, outcome, points, played_at, notes, created_by, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          m.id,
-          m.userId,
-          m.gameId,
-          m.stage,
-          m.opponentName,
-          m.scoreFor,
-          m.scoreAgainst,
-          m.scoreLabel,
-          m.outcome,
-          m.points,
-          m.playedAt,
-          m.notes,
-          'usr-admin-1',
-          nowIso,
-          nowIso,
-        ]
-      );
-    }
+    const u = DEFAULT_ADMIN_USER;
+    await execute(
+      `INSERT INTO users (
+        id, full_name, email, password_hash, department, role, status,
+        phone, bio, avatar_url, favorite_game, created_at, updated_at, last_login_at
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        u.id,
+        u.fullName,
+        u.email.toLowerCase(),
+        hashPassword(u.password),
+        u.department,
+        u.role,
+        u.status,
+        u.phone,
+        u.bio,
+        u.avatarUrl,
+        u.favoriteGame,
+        nowIso,
+        nowIso,
+        null,
+      ]
+    );
   }
 
   await ensureSetting('cms', DEFAULT_CMS, nowIso);
   await ensureSetting('system', DEFAULT_SYSTEM_SETTINGS, nowIso);
+}
 
-  // Seed initial audit logs if empty
-  const logsCount = Number((await queryOne('SELECT COUNT(*) as total FROM audit_logs'))?.total ?? 0);
-  if (logsCount === 0) {
-    await execute(
-      `INSERT INTO audit_logs (id, admin_id, admin_name, action, entity_type, entity_id, summary, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        'log-seed-1',
-        'usr-admin-1',
-        'Ana Magalhães',
-        'CONFIGURACAO',
-        'sistema',
-        'system',
-        'Plataforma dos Campeonatos Internos 2026 inicializada com sucesso.',
-        '2026-12-01T09:15:00.000Z',
-      ]
-    );
-    await execute(
-      `INSERT INTO audit_logs (id, admin_id, admin_name, action, entity_type, entity_id, summary, created_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        'log-seed-2',
-        'usr-admin-1',
-        'Ana Magalhães',
-        'RESULTADO_CRIADO',
-        'resultado',
-        'res-12',
-        'Validados os resultados das primeiras jornadas da Fase de Grupos.',
-        '2026-12-14T18:30:00.000Z',
-      ]
-    );
-  }
+export async function resetDatabaseKeepAdmins(adminUser) {
+  await execute('DELETE FROM match_results');
+  await execute('DELETE FROM ranking_adjustments');
+  await execute('DELETE FROM registrations');
+  await execute('DELETE FROM contact_messages');
+  await execute('DELETE FROM password_resets');
+  await execute('DELETE FROM audit_logs');
+  await execute("DELETE FROM users WHERE role != 'admin'");
+  await execute('DELETE FROM sessions WHERE user_id NOT IN (SELECT id FROM users)');
+
+  await logAdminAction(
+    adminUser,
+    'BASE_DADOS_ZERADA',
+    'sistema',
+    'database',
+    'Base de dados zerada: mantidos apenas utilizadores administrativos e configurações do site.'
+  );
+
+  return getHealthStats();
 }
 
 // ==================== MAPPERS ====================

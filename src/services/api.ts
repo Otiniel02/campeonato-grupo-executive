@@ -374,3 +374,10 @@ export async function toggleAdminContactReadApi(id: string, isRead: boolean): Pr
 export async function deleteAdminContactApi(id: string): Promise<void> {
   await apiRequest(`/api/admin/contacts/${encodeURIComponent(id)}`, { method: 'DELETE' });
 }
+
+export async function resetAdminDatabaseApi(): Promise<HealthInfo> {
+  const data = await apiRequest<{ ok: boolean; health: HealthInfo }>('/api/admin/reset-database', {
+    method: 'POST',
+  });
+  return data.health;
+}

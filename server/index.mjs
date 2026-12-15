@@ -47,6 +47,7 @@ import {
   listUserRegistrations,
   logAdminAction,
   mapUserPublic,
+  resetDatabaseKeepAdmins,
   revokeAllUserSessions,
   revokeSession,
   saveCmsConfig,
@@ -943,6 +944,13 @@ export const server = http.createServer(async (req, res) => {
       await deleteContactMessage(id);
       await logAdminAction(admin, 'MENSAGEM_ELIMINADA', 'contacto', id, 'Eliminada mensagem de contacto.');
       return sendJson(res, 200, { deleted: true });
+    }
+
+    if (req.method === 'POST' && pathname === '/api/admin/reset-database') {
+      const admin = await requireAdmin(req, res);
+      if (!admin) return;
+      const health = await resetDatabaseKeepAdmins(admin);
+      return sendJson(res, 200, { ok: true, health });
     }
 
     // ==================== PRODUCTION FRONTEND (dist/) ====================

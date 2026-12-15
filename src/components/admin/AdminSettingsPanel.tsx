@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import {
+  AlertTriangle,
   CheckCircle2,
   ClipboardList,
   Loader2,
   Mail,
   MailOpen,
+  RotateCcw,
   Save,
   Settings,
   ShieldCheck,
@@ -15,6 +17,7 @@ import {
   fetchAdminAuditLogsApi,
   fetchAdminContactsApi,
   fetchAdminSettingsApi,
+  resetAdminDatabaseApi,
   saveAdminSettingsApi,
   toggleAdminContactReadApi,
 } from '../../services/api';
@@ -34,6 +37,7 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
   const [contacts, setContacts] = useState<ContactRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [resettingDb, setResettingDb] = useState(false);
   const [feedback, setFeedback] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null);
 
   const loadData = async () => {
@@ -88,6 +92,27 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
     if (!window.confirm('Eliminar esta mensagem de contacto?')) return;
     await deleteAdminContactApi(id);
     setContacts((prev) => prev.filter((m) => m.id !== id));
+  };
+
+  const handleResetDatabase = async () => {
+    const confirmed = window.confirm(
+      'ATENÇÃO: Esta acção vai eliminar TODAS as inscrições, resultados, mensagens, histórico e contas de participantes, mantendo apenas o(s) administrador(es) e as configurações do website.\n\nDesejas zerar a base de dados agora?'
+    );
+    if (!confirmed) return;
+    setResettingDb(true);
+    try {
+      await resetAdminDatabaseApi();
+      onSettingsUpdated();
+      await loadData();
+      showMsg(
+        'ok',
+        'Base de dados zerada com sucesso! Mantido apenas o utilizador administrativo.'
+      );
+    } catch (err) {
+      showMsg('err', err instanceof Error ? err.message : 'Erro ao zerar a base de dados.');
+    } finally {
+      setResettingDb(false);
+    }
   };
 
   if (loading) {
@@ -253,6 +278,32 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                   </li>
                 ))}
               </ul>
+            </div>
+
+            <div className="rounded-xl border border-red-200 bg-red-50/70 p-4 space-y-3">
+              <div className="flex items-center gap-2 text-red-700">
+                <AlertTriangle size={16} />
+                <div className="text-xs font-extrabold uppercase tracking-wider">
+                  Limpeza de Base de Dados
+                </div>
+              </div>
+              <p className="text-xs leading-relaxed text-red-900/80">
+                Remove todas as inscrições, resultados, mensagens e contas de participantes,
+                deixando apenas o(s) utilizador(es) administrativos e as definições do site.
+              </p>
+              <button
+                type="button"
+                disabled={resettingDb}
+                onClick={handleResetDatabase}
+                className="inline-flex h-9 w-full items-center justify-center gap-2 rounded-lg bg-red-600 px-4 text-xs font-bold text-white transition-colors hover:bg-red-700 disabled:opacity-60"
+              >
+                {resettingDb ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <RotateCcw size={14} />
+                )}
+                <span>Zerar Base de Dados (Manter Apenas Admin)</span>
+              </button>
             </div>
           </div>
         </div>
