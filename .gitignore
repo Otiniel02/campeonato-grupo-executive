@@ -1,0 +1,25 @@
+# Dependências e builds locais
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Variáveis de ambiente e segredos (NUNCA enviar .env para o GitHub)
+.env
+.env.local
+.env.*.local
+
+# Base de dados SQLite local e ficheiros carregados em runtime
+server/database/*.db
+server/database/*.db-shm
+server/database/*.db-wal
+server/uploads/*
+!server/uploads/.gitkeep
+
+# Logs e ficheiros de sistema
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

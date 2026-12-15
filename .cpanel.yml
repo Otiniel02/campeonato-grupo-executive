@@ -1,0 +1,8 @@
+---
+deployment:
+  tasks:
+    # Ajuste DEPLOYPATH para a pasta da sua aplicação Node.js no cPanel da WebTuga
+    # Exemplo: /home/SEU_UTILIZADOR_CPANEL/campeonato-executive
+    - export DEPLOYPATH=/home/$USER/campeonato-executive
+    - /bin/mkdir -p $DEPLOYPATH
+    - /bin/rsync -av --delete --exclude='.git' --exclude='node_modules' --exclude='.env' --exclude='server/uploads' --exclude='server/database' ./ $DEPLOYPATH/
