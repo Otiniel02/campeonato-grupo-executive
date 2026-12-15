@@ -1,5 +1,5 @@
-# Dependências e cache TypeScript
-node_modules/
+# Dependências e cache TypeScript (mantém server/vendor/node_modules para deploy sem Terminal na WebTuga)
+/node_modules/
 *.tsbuildinfo
 
 # Variáveis de ambiente e segredos (NUNCA enviar .env para o GitHub)

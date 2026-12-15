@@ -52,7 +52,12 @@ export async function initAdapter() {
   driver = resolveDriver();
 
   if (driver === 'mysql') {
-    const mysql = await import('mysql2/promise');
+    let mysql;
+    try {
+      mysql = await import('mysql2/promise');
+    } catch {
+      mysql = await import('./vendor/node_modules/mysql2/promise.js');
+    }
     const createPool = mysql.createPool || mysql.default?.createPool;
 
     if (process.env.DATABASE_URL && process.env.DATABASE_URL.startsWith('mysql')) {
