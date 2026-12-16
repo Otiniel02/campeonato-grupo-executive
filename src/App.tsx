@@ -17,6 +17,7 @@ import {
   createRegistrationApi,
   deleteRegistrationApi,
   fetchCurrentUserApi,
+  fetchPublicShowcaseApi,
   fetchRankingsApi,
   fetchRegistrations,
   fetchSiteConfigApi,
@@ -27,6 +28,7 @@ import {
   GameId,
   NavTab,
   PublicSettings,
+  PublicShowcaseData,
   RankingEntry,
   Registration,
   User,
@@ -79,6 +81,11 @@ export function App() {
   const [publicSettings, setPublicSettings] = useState<PublicSettings>(DEFAULT_PUBLIC_SETTINGS);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [topRankings, setTopRankings] = useState<RankingEntry[]>([]);
+  const [showcase, setShowcase] = useState<PublicShowcaseData>({
+    isDemoMode: true,
+    profiles: [],
+    standings: [],
+  });
   const [loadingRegistrations, setLoadingRegistrations] = useState(true);
 
   const [confirmedReg, setConfirmedReg] = useState<Registration | null>(null);
@@ -86,13 +93,17 @@ export function App() {
 
   const refreshPublicData = useCallback(async (authenticated = false) => {
     try {
-      const [configRes, regsRes] = await Promise.all([
+      const [configRes, regsRes, showcaseRes] = await Promise.all([
         fetchSiteConfigApi(),
         fetchRegistrations(),
+        fetchPublicShowcaseApi().catch(() => null),
       ]);
       setCms(configRes.cms);
       setPublicSettings(configRes.publicSettings);
       setRegistrations(regsRes);
+      if (showcaseRes) {
+        setShowcase(showcaseRes);
+      }
       if (authenticated) {
         const rankRes = await fetchRankingsApi('todos').catch(() => []);
         setTopRankings(rankRes);
@@ -275,8 +286,10 @@ export function App() {
         {activeTab === 'inicio' && (
           <HomePage
             cms={cms}
+            publicSettings={publicSettings}
             registrations={registrations}
             topRankings={topRankings}
+            showcase={showcase}
             user={user}
             onGoToRegister={handleGoToRegister}
             onNavigate={navigate}
@@ -354,7 +367,10 @@ export function App() {
           <UserDashboard
             user={user}
             cms={cms}
-            onUserUpdated={(updated) => setUser(updated)}
+            onUserUpdated={(updated) => {
+              setUser(updated);
+              refreshPublicData(true);
+            }}
             onLogout={handleLogout}
             onNavigate={navigate}
             onGoToRegister={handleGoToRegister}

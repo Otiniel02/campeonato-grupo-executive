@@ -188,6 +188,23 @@ export const AdminSettingsPanel: React.FC<AdminSettingsPanelProps> = ({
                   className="h-4 w-4 accent-[#111317]"
                 />
               </label>
+
+              <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-3.5">
+                <label className="block text-xs font-bold text-[#111317]">
+                  Data de Encerramento Automático das Inscrições
+                </label>
+                <p className="mb-2 text-[11px] text-neutral-500">
+                  Neste dia as inscrições encerram automaticamente para preparação do calendário de jogos.
+                </p>
+                <input
+                  type="date"
+                  value={settings.registrationDeadline || '2027-02-01'}
+                  onChange={(e) =>
+                    setSettings({ ...settings, registrationDeadline: e.target.value })
+                  }
+                  className="h-10 w-full sm:w-56 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold text-[#111317]"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3">

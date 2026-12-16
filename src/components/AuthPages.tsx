@@ -2,15 +2,17 @@ import React, { useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Camera,
   Eye,
   EyeOff,
   Loader2,
   Lock,
   Mail,
   ShieldCheck,
+  User as UserIcon,
   UserPlus,
 } from 'lucide-react';
-import { DEPARTMENTS } from '../data/championshipData';
+import { COMPANIES, DEPARTMENTS } from '../data/championshipData';
 import { loginUserApi, registerUserApi } from '../services/api';
 import { GameId, GameInfo, NavTab, PublicSettings, User } from '../types';
 
@@ -41,9 +43,11 @@ export const AuthPages: React.FC<AuthPageProps> = ({
   const [showPwd, setShowPwd] = useState(false);
 
   const [fullName, setFullName] = useState('');
+  const [company, setCompany] = useState(COMPANIES[0]);
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [customDepartment, setCustomDepartment] = useState('');
   const [favoriteGame, setFavoriteGame] = useState<GameId>('matraquilhos');
+  const [avatarDataUrl, setAvatarDataUrl] = useState<string>('');
   const [confirmPassword, setConfirmPassword] = useState('');
 
   const [loading, setLoading] = useState(false);
@@ -51,6 +55,27 @@ export const AuthPages: React.FC<AuthPageProps> = ({
 
   const clearFeedback = () => {
     setError(null);
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    clearFeedback();
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!['image/png', 'image/jpeg', 'image/webp'].includes(file.type)) {
+      setError('A fotografia deve estar em formato PNG, JPG ou WEBP.');
+      return;
+    }
+    if (file.size > 3 * 1024 * 1024) {
+      setError('A fotografia de perfil não pode exceder 3 MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setAvatarDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -74,12 +99,20 @@ export const AuthPages: React.FC<AuthPageProps> = ({
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     clearFeedback();
+    if (!avatarDataUrl) {
+      setError('É obrigatório inserir uma fotografia de perfil no registo.');
+      return;
+    }
     if (fullName.trim().length < 3) {
       setError('Indica o teu nome completo (mínimo 3 caracteres).');
       return;
     }
     if (!email.trim().includes('@')) {
       setError('Indica um endereço de e-mail válido.');
+      return;
+    }
+    if (!COMPANIES.includes(company)) {
+      setError('Selecciona a empresa onde trabalhas.');
       return;
     }
     if (password.length < 8 || !/[A-Za-zÀ-ÿ]/.test(password) || !/[0-9]/.test(password)) {
@@ -99,8 +132,10 @@ export const AuthPages: React.FC<AuthPageProps> = ({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
+        company,
         department: finalDepartment,
         favoriteGame,
+        avatarDataUrl,
       });
       onAuthSuccess(user);
     } catch (err) {
@@ -264,7 +299,50 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleRegister} className="space-y-3.5" noValidate>
+                <form onSubmit={handleRegister} className="space-y-3" noValidate>
+                  {/* Mandatory Profile Photo Avatar Picker */}
+                  <div className="flex flex-col items-center pb-1">
+                    <label
+                      className="group relative inline-flex cursor-pointer flex-col items-center"
+                      title="Inserir fotografia de perfil obrigatória"
+                    >
+                      <div
+                        className={`relative flex h-20 w-20 items-center justify-center overflow-hidden rounded-full transition-all ${
+                          avatarDataUrl
+                            ? 'ring-2 ring-white/70 shadow-[0_0_24px_rgba(255,255,255,0.14)]'
+                            : 'border-2 border-dashed border-white/30 bg-white/[0.04] group-hover:border-white/60 group-hover:bg-white/[0.08]'
+                        }`}
+                      >
+                        {avatarDataUrl ? (
+                          <img
+                            src={avatarDataUrl}
+                            alt="Pré-visualização do avatar"
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <UserIcon size={30} className="text-neutral-400 group-hover:text-white transition-colors" />
+                        )}
+                      </div>
+                      <span className="absolute bottom-0 right-0 flex h-7 w-7 items-center justify-center rounded-full border-2 border-[#111318] bg-white text-[#08090c] shadow-md transition-transform group-hover:scale-105">
+                        <Camera size={13} />
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={handleAvatarChange}
+                        className="sr-only"
+                      />
+                    </label>
+                    <span className="mt-2 text-xs font-bold text-neutral-200">
+                      Fotografia de perfil <span className="text-white">*</span>
+                    </span>
+                    <span className="text-[11px] text-neutral-400">
+                      {avatarDataUrl
+                        ? 'Fotografia seleccionada · clica para alterar'
+                        : 'Obrigatória · PNG, JPG ou WEBP (máx. 3 MB)'}
+                    </span>
+                  </div>
+
                   <div>
                     <label className="mb-1 block text-xs font-bold text-neutral-200">
                       Nome completo
@@ -278,7 +356,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       }}
                       placeholder="Ex.: Miguel Ferreira"
                       required
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
+                      className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                     />
                   </div>
 
@@ -295,23 +373,27 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       }}
                       placeholder="nome@grupoexecutive.pt"
                       required
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
+                      className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="mb-1 block text-xs font-bold text-neutral-200">
-                        Departamento
+                        Empresa <span className="text-white">*</span>
                       </label>
                       <select
-                        value={department}
-                        onChange={(e) => setDepartment(e.target.value)}
-                        className="h-11 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
+                        value={company}
+                        onChange={(e) => {
+                          setCompany(e.target.value);
+                          clearFeedback();
+                        }}
+                        required
+                        className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                       >
-                        {DEPARTMENTS.map((d) => (
-                          <option key={d} value={d}>
-                            {d}
+                        {COMPANIES.map((c) => (
+                          <option key={c} value={c}>
+                            {c}
                           </option>
                         ))}
                       </select>
@@ -319,16 +401,16 @@ export const AuthPages: React.FC<AuthPageProps> = ({
 
                     <div>
                       <label className="mb-1 block text-xs font-bold text-neutral-200">
-                        Modalidade preferida
+                        Departamento
                       </label>
                       <select
-                        value={favoriteGame}
-                        onChange={(e) => setFavoriteGame(e.target.value as GameId)}
-                        className="h-11 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
+                        value={department}
+                        onChange={(e) => setDepartment(e.target.value)}
+                        className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                       >
-                        {games.map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.name}
+                        {DEPARTMENTS.map((d) => (
+                          <option key={d} value={d}>
+                            {d}
                           </option>
                         ))}
                       </select>
@@ -345,51 +427,70 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                         value={customDepartment}
                         onChange={(e) => setCustomDepartment(e.target.value)}
                         placeholder="Ex.: Produção Audiovisual"
-                        className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
+                        className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                       />
                     </div>
                   )}
 
                   <div>
                     <label className="mb-1 block text-xs font-bold text-neutral-200">
-                      Palavra-passe
+                      Modalidade preferida
                     </label>
-                    <input
-                      type={showPwd ? 'text' : 'password'}
-                      value={password}
-                      onChange={(e) => {
-                        setPassword(e.target.value);
-                        clearFeedback();
-                      }}
-                      placeholder="Mínimo 8 caracteres (letras e números)"
-                      required
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
-                    />
-                    <div className="mt-1.5 flex items-center gap-3 text-[11px] font-semibold">
-                      <span className={pwdHasLen ? 'text-white' : 'text-neutral-500'}>
-                        {pwdHasLen ? '✓' : '•'} 8+ caracteres
-                      </span>
-                      <span className={pwdHasMix ? 'text-white' : 'text-neutral-500'}>
-                        {pwdHasMix ? '✓' : '•'} Letras e números
-                      </span>
-                    </div>
+                    <select
+                      value={favoriteGame}
+                      onChange={(e) => setFavoriteGame(e.target.value as GameId)}
+                      className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
+                    >
+                      {games.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.name}
+                        </option>
+                      ))}
+                    </select>
                   </div>
 
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-neutral-200">
-                      Confirmar palavra-passe
-                    </label>
-                    <input
-                      type={showPwd ? 'text' : 'password'}
-                      value={confirmPassword}
-                      onChange={(e) => {
-                        setConfirmPassword(e.target.value);
-                        clearFeedback();
-                      }}
-                      placeholder="Repete a palavra-passe"
-                      required
-                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
-                    />
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-neutral-200">
+                        Palavra-passe
+                      </label>
+                      <input
+                        type={showPwd ? 'text' : 'password'}
+                        value={password}
+                        onChange={(e) => {
+                          setPassword(e.target.value);
+                          clearFeedback();
+                        }}
+                        placeholder="Mín. 8 car. (letras e nº)"
+                        required
+                        className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-neutral-200">
+                        Confirmar palavra-passe
+                      </label>
+                      <input
+                        type={showPwd ? 'text' : 'password'}
+                        value={confirmPassword}
+                        onChange={(e) => {
+                          setConfirmPassword(e.target.value);
+                          clearFeedback();
+                        }}
+                        placeholder="Repete a palavra-passe"
+                        required
+                        className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 text-[11px] font-semibold">
+                    <span className={pwdHasLen ? 'text-white' : 'text-neutral-500'}>
+                      {pwdHasLen ? '✓' : '•'} 8+ caracteres
+                    </span>
+                    <span className={pwdHasMix ? 'text-white' : 'text-neutral-500'}>
+                      {pwdHasMix ? '✓' : '•'} Letras e números
+                    </span>
                   </div>
 
                   <button

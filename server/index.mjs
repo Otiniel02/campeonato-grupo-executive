@@ -32,6 +32,7 @@ import {
   getAdminOverview,
   getCmsConfig,
   getHealthStats,
+  getPublicShowcaseData,
   getRegistrationById,
   getSystemSettings,
   getUserBySessionToken,
@@ -58,7 +59,10 @@ import {
   uploadsDir,
 } from './db.mjs';
 
+import { COMPANIES } from './fictitiousProfiles.mjs';
+
 const PORT = process.env.PORT || 3001;
+const VALID_COMPANIES = new Set(COMPANIES);
 const IS_PASSENGER = typeof PhusionPassenger !== 'undefined' || Boolean(process.env.PASSENGER_APP_ENV);
 const HOST = process.env.HOST || (process.env.NODE_ENV === 'production' || IS_PASSENGER ? undefined : '127.0.0.1');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
@@ -256,10 +260,14 @@ export const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && pathname === '/api/site-config') {
       const [cms, sys] = await Promise.all([getCmsConfig(), getSystemSettings()]);
+      const deadline = sys.registrationDeadline || '2027-02-01';
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const effectiveOpen = Boolean(sys.registrationsOpen) && todayIso < deadline;
       return sendJson(res, 200, {
         cms,
         publicSettings: {
-          registrationsOpen: Boolean(sys.registrationsOpen),
+          registrationsOpen: effectiveOpen,
+          registrationDeadline: deadline,
           allowUserSignup: Boolean(sys.allowUserSignup),
           pointsWin: Number(sys.pointsWin ?? 3),
           pointsDraw: Number(sys.pointsDraw ?? 1),
@@ -267,6 +275,10 @@ export const server = http.createServer(async (req, res) => {
           maintenanceNotice: sys.maintenanceNotice || '',
         },
       });
+    }
+
+    if (req.method === 'GET' && pathname === '/api/public/showcase') {
+      return sendJson(res, 200, await getPublicShowcaseData());
     }
 
     if (req.method === 'GET' && pathname === '/api/rankings') {
@@ -295,14 +307,26 @@ export const server = http.createServer(async (req, res) => {
       const fullName = String(body.fullName || '').trim();
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
+      const company = String(body.company || '').trim();
       const department = String(body.department || '').trim();
       const favoriteGame = VALID_GAMES.has(body.favoriteGame) ? body.favoriteGame : 'matraquilhos';
+      const avatarDataUrl = String(body.avatarDataUrl || '').trim();
 
+      if (!avatarDataUrl) {
+        return sendJson(res, 400, {
+          error: 'É obrigatório inserir uma fotografia de perfil para concluir o registo.',
+        });
+      }
       if (fullName.length < 3) {
         return sendJson(res, 400, { error: 'Indica o teu nome completo (mínimo 3 caracteres).' });
       }
       if (!validateEmail(email)) {
         return sendJson(res, 400, { error: 'Indica um endereço de e-mail válido.' });
+      }
+      if (!VALID_COMPANIES.has(company)) {
+        return sendJson(res, 400, {
+          error: 'Seleciona a empresa onde trabalhas (Bee Executive, Blend ou Edicenter).',
+        });
       }
       if (!department) {
         return sendJson(res, 400, { error: 'Seleciona o teu departamento.' });
@@ -315,14 +339,25 @@ export const server = http.createServer(async (req, res) => {
         return sendJson(res, 409, { error: 'Já existe uma conta registada com este endereço de e-mail.' });
       }
 
+      let avatarUrl;
+      try {
+        avatarUrl = saveBase64Image(avatarDataUrl, 'avatar');
+      } catch (imgErr) {
+        return sendJson(res, 400, {
+          error: imgErr instanceof Error ? imgErr.message : 'Fotografia de perfil inválida.',
+        });
+      }
+
       const user = await createUser({
         fullName,
         email,
         password,
+        company,
         department,
         role: 'user',
         status: 'active',
         favoriteGame,
+        avatarUrl,
       });
 
       const session = await createSession(user.id, req.headers['user-agent']);
@@ -398,6 +433,10 @@ export const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
 
       const fullName = body.fullName !== undefined ? String(body.fullName).trim() : user.fullName;
+      const company =
+        body.company !== undefined && VALID_COMPANIES.has(String(body.company).trim())
+          ? String(body.company).trim()
+          : user.company || 'Bee Executive';
       const department = body.department !== undefined ? String(body.department).trim() : user.department;
       const phone = body.phone !== undefined ? String(body.phone).trim() : user.phone;
       const bio = body.bio !== undefined ? String(body.bio).trim() : user.bio;
@@ -419,6 +458,7 @@ export const server = http.createServer(async (req, res) => {
 
       const updated = await updateUserRecord(user.id, {
         fullName,
+        company,
         department,
         phone,
         bio,
@@ -462,8 +502,13 @@ export const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && pathname === '/api/registrations') {
       const [sys, currentUser] = await Promise.all([getSystemSettings(), getCurrentUser(req)]);
-      if (!sys.registrationsOpen && currentUser?.role !== 'admin') {
-        return sendJson(res, 403, { error: 'As inscrições encontram-se encerradas neste momento.' });
+      const deadline = sys.registrationDeadline || '2027-02-01';
+      const isPastDeadline = new Date().toISOString().slice(0, 10) >= deadline;
+      if ((!sys.registrationsOpen || isPastDeadline) && currentUser?.role !== 'admin') {
+        return sendJson(res, 403, {
+          error:
+            'As inscrições encerraram a 1 de Fevereiro. O calendário oficial de jogos será publicado brevemente.',
+        });
       }
 
       const body = await readJsonBody(req);
@@ -579,6 +624,8 @@ export const server = http.createServer(async (req, res) => {
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
       const department = String(body.department || '').trim();
+      const rawCompany = String(body.company || '').trim();
+      const company = VALID_COMPANIES.has(rawCompany) ? rawCompany : 'Bee Executive';
       const role = body.role === 'admin' ? 'admin' : 'user';
       const status = body.status === 'blocked' ? 'blocked' : 'active';
 
@@ -595,6 +642,7 @@ export const server = http.createServer(async (req, res) => {
         fullName,
         email,
         password,
+        company,
         department,
         role,
         status,
@@ -659,6 +707,9 @@ export const server = http.createServer(async (req, res) => {
         if (await findUserByEmail(body.email)) {
           return sendJson(res, 409, { error: 'Já existe outro utilizador com esse e-mail.' });
         }
+      }
+      if (body.company && !VALID_COMPANIES.has(String(body.company).trim())) {
+        return sendJson(res, 400, { error: 'Selecciona uma empresa válida (Bee Executive, Blend ou Edicenter).' });
       }
       if (body.password) {
         const pwdErr = validatePasswordStrength(body.password);

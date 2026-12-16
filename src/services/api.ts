@@ -8,6 +8,7 @@ import {
   GameId,
   MatchResult,
   PublicSettings,
+  PublicShowcaseData,
   RankingEntry,
   Registration,
   SystemSettings,
@@ -54,6 +55,10 @@ export async function fetchSiteConfigApi(): Promise<{
   publicSettings: PublicSettings;
 }> {
   return apiRequest('/api/site-config');
+}
+
+export async function fetchPublicShowcaseApi(): Promise<PublicShowcaseData> {
+  return apiRequest<PublicShowcaseData>('/api/public/showcase');
 }
 
 export async function fetchRankingsApi(
@@ -104,8 +109,10 @@ export async function registerUserApi(payload: {
   fullName: string;
   email: string;
   password: string;
+  company: string;
   department: string;
   favoriteGame: GameId;
+  avatarDataUrl: string;
 }): Promise<User> {
   const data = await apiRequest<{ user: User }>('/api/auth/register', {
     method: 'POST',
@@ -136,6 +143,7 @@ export async function fetchUserDashboardApi(): Promise<UserDashboardData> {
 
 export async function updateProfileApi(payload: {
   fullName?: string;
+  company?: string;
   department?: string;
   phone?: string;
   bio?: string;
@@ -183,6 +191,7 @@ export async function createAdminUserApi(payload: {
   fullName: string;
   email: string;
   password: string;
+  company?: string;
   department: string;
   role: 'user' | 'admin';
   status?: 'active' | 'blocked';
@@ -201,6 +210,7 @@ export async function updateAdminUserApi(
   payload: Partial<{
     fullName: string;
     email: string;
+    company: string;
     department: string;
     role: 'user' | 'admin';
     status: 'active' | 'blocked';

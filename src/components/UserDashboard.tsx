@@ -18,7 +18,7 @@ import {
   Trophy,
   User as UserIcon,
 } from 'lucide-react';
-import { DEPARTMENTS, getGameName, getInitials } from '../data/championshipData';
+import { COMPANIES, DEPARTMENTS, getGameName, getInitials } from '../data/championshipData';
 import {
   changePasswordApi,
   deleteRegistrationApi,
@@ -79,6 +79,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [rankingLoading, setRankingLoading] = useState(false);
 
   const [fullName, setFullName] = useState(user.fullName);
+  const [company, setCompany] = useState(user.company || COMPANIES[0]);
   const [department, setDepartment] = useState(user.department);
   const [phone, setPhone] = useState(user.phone || '');
   const [bio, setBio] = useState(user.bio || '');
@@ -116,6 +117,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
   useEffect(() => {
     setFullName(user.fullName);
+    setCompany(user.company || COMPANIES[0]);
     setDepartment(user.department);
     setPhone(user.phone || '');
     setBio(user.bio || '');
@@ -167,6 +169,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     try {
       const updated = await updateProfileApi({
         fullName: fullName.trim(),
+        company,
         department,
         phone: phone.trim(),
         bio: bio.trim(),
@@ -264,8 +267,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 </span>
               )}
               <div>
-                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+                <div className="inline-flex flex-wrap items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                   <span>Minhas Estatísticas</span>
+                  {user.company && (
+                    <>
+                      <span>·</span>
+                      <span className="text-neutral-200">{user.company}</span>
+                    </>
+                  )}
                   <span>·</span>
                   <span>{user.department}</span>
                 </div>
@@ -922,7 +931,27 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div>
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
+                            Empresa
+                          </label>
+                          <select
+                            value={company}
+                            onChange={(e) => setCompany(e.target.value)}
+                            className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
+                          >
+                            {!COMPANIES.includes(company) && company && (
+                              <option value={company}>{company}</option>
+                            )}
+                            {COMPANIES.map((c) => (
+                              <option key={c} value={c}>
+                                {c}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+
                         <div>
                           <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Departamento

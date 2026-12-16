@@ -23,6 +23,7 @@ export interface User {
   id: string;
   fullName: string;
   email: string;
+  company: string;
   department: string;
   role: UserRole;
   status: UserStatus;
@@ -241,6 +242,7 @@ export interface CmsConfig {
 
 export interface PublicSettings {
   registrationsOpen: boolean;
+  registrationDeadline?: string;
   allowUserSignup: boolean;
   pointsWin: number;
   pointsDraw: number;
@@ -279,6 +281,7 @@ export interface RankingEntry {
   rank: number;
   userId: string;
   fullName: string;
+  company?: string;
   department: string;
   avatarUrl: string | null;
   played: number;
@@ -293,6 +296,18 @@ export interface RankingEntry {
   bestGame: GameId;
   streak: number;
   recentForm: MatchOutcome[];
+}
+
+export interface ShowcaseProfile {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+}
+
+export interface PublicShowcaseData {
+  isDemoMode: boolean;
+  profiles: ShowcaseProfile[];
+  standings: RankingEntry[];
 }
 
 export interface UserDashboardData {

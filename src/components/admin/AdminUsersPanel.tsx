@@ -17,7 +17,7 @@ import {
   UserPlus,
   X,
 } from 'lucide-react';
-import { DEPARTMENTS, getGameName, getInitials } from '../../data/championshipData';
+import { COMPANIES, DEPARTMENTS, getGameName, getInitials } from '../../data/championshipData';
 import {
   createAdminUserApi,
   deleteAdminUserApi,
@@ -57,6 +57,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
   const [editingUser, setEditingUser] = useState<AdminUserListItem | null>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
+  const [company, setCompany] = useState(COMPANIES[0]);
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [role, setRole] = useState<'user' | 'admin'>('user');
   const [status, setStatus] = useState<'active' | 'blocked'>('active');
@@ -103,6 +104,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
     setEditingUser(null);
     setFullName('');
     setEmail('');
+    setCompany(COMPANIES[0]);
     setDepartment(DEPARTMENTS[0]);
     setRole('user');
     setStatus('active');
@@ -115,6 +117,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
     setEditingUser(u);
     setFullName(u.fullName);
     setEmail(u.email);
+    setCompany(u.company || COMPANIES[0]);
     setDepartment(u.department);
     setRole(u.role);
     setStatus(u.status);
@@ -203,6 +206,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
         await updateAdminUserApi(editingUser.id, {
           fullName: fullName.trim(),
           email: email.trim(),
+          company,
           department,
           role,
           status,
@@ -215,6 +219,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
           fullName: fullName.trim(),
           email: email.trim(),
           password: password.trim(),
+          company,
           department,
           role,
           status,
@@ -282,6 +287,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
     return (
       u.fullName.toLowerCase().includes(q) ||
       u.email.toLowerCase().includes(q) ||
+      (u.company || '').toLowerCase().includes(q) ||
       u.department.toLowerCase().includes(q)
     );
   });
@@ -368,7 +374,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
               <thead>
                 <tr className="border-b border-neutral-200 bg-[#f7f8fa] text-[11px] font-bold uppercase tracking-wider text-neutral-500">
                   <th className="py-3 px-4">Utilizador</th>
-                  <th className="py-3 px-3">Departamento</th>
+                  <th className="py-3 px-3">Empresa / Dept.</th>
                   <th className="py-3 px-3">Perfil</th>
                   <th className="py-3 px-3 text-center">Jogos / Pts</th>
                   <th className="py-3 px-3">Estado</th>
@@ -399,7 +405,10 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                           </div>
                         </div>
                       </td>
-                      <td className="py-3 px-3 text-neutral-600">{u.department}</td>
+                      <td className="py-3 px-3">
+                        <div className="font-semibold text-[#111317]">{u.company || 'Bee Executive'}</div>
+                        <div className="text-[11px] text-neutral-500">{u.department}</div>
+                      </td>
                       <td className="py-3 px-3">
                         <span
                           className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-bold ${
@@ -534,7 +543,24 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-bold">Empresa</label>
+                  <select
+                    value={company}
+                    onChange={(e) => setCompany(e.target.value)}
+                    className="h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium"
+                  >
+                    {!COMPANIES.includes(company) && company && (
+                      <option value={company}>{company}</option>
+                    )}
+                    {COMPANIES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div>
                   <label className="mb-1 block text-xs font-bold">Departamento</label>
                   <select
@@ -784,7 +810,7 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                         {detailData.user.fullName}
                       </h3>
                       <p className="text-xs text-neutral-500">
-                        {detailData.user.email} · {detailData.user.department}
+                        {detailData.user.email} · {detailData.user.company || 'Bee Executive'} · {detailData.user.department}
                       </p>
                     </div>
                   </div>

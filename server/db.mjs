@@ -20,6 +20,7 @@ import {
   queryOne,
 } from './dbAdapter.mjs';
 import { DEFAULT_CMS, DEFAULT_SYSTEM_SETTINGS } from './defaultCms.mjs';
+import { FICTITIOUS_EMPLOYEES } from './fictitiousProfiles.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export const uploadsDir = path.join(__dirname, 'uploads');
@@ -32,6 +33,7 @@ const SQLITE_SCHEMA = [
     full_name TEXT NOT NULL,
     email TEXT NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    company TEXT NOT NULL DEFAULT 'Bee Executive',
     department TEXT NOT NULL,
     role TEXT NOT NULL DEFAULT 'user',
     status TEXT NOT NULL DEFAULT 'active',
@@ -132,6 +134,7 @@ const MYSQL_SCHEMA = [
     full_name VARCHAR(255) NOT NULL,
     email VARCHAR(191) NOT NULL UNIQUE,
     password_hash TEXT NOT NULL,
+    company VARCHAR(128) NOT NULL DEFAULT 'Bee Executive',
     department VARCHAR(191) NOT NULL,
     role VARCHAR(32) NOT NULL DEFAULT 'user',
     status VARCHAR(32) NOT NULL DEFAULT 'active',
@@ -240,7 +243,8 @@ const DEFAULT_ADMIN_USER = {
   fullName: 'Ana Magalhães',
   email: 'admin@grupoexecutive.pt',
   password: 'Executive2026!',
-  department: 'Direção & Estratégia',
+  company: 'Bee Executive',
+  department: 'Direcção',
   role: 'admin',
   status: 'active',
   phone: '+351 912 300 100',
@@ -272,13 +276,22 @@ async function ensureSetting(key, defaultValue, nowIso) {
   }
 }
 
+async function ensureMysqlColumn(table, column, definition) {
+  const cols = await queryAll(`SHOW COLUMNS FROM ${table} LIKE ?`, [column]);
+  if (!cols || cols.length === 0) {
+    await execStatements([`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`]);
+  }
+}
+
 export async function initDatabase() {
   await initAdapter();
 
   if (isMysql()) {
     await execStatements(MYSQL_SCHEMA);
+    await ensureMysqlColumn('users', 'company', "VARCHAR(128) NOT NULL DEFAULT 'Bee Executive'");
   } else {
     await execStatements(SQLITE_SCHEMA);
+    await ensureSqliteColumn('users', 'company', "TEXT NOT NULL DEFAULT 'Bee Executive'");
     await ensureSqliteColumn('registrations', 'user_id', 'TEXT');
     await ensureSqliteColumn('contact_messages', 'is_read', 'INTEGER NOT NULL DEFAULT 0');
   }
@@ -291,14 +304,15 @@ export async function initDatabase() {
     const u = DEFAULT_ADMIN_USER;
     await execute(
       `INSERT INTO users (
-        id, full_name, email, password_hash, department, role, status,
+        id, full_name, email, password_hash, company, department, role, status,
         phone, bio, avatar_url, favorite_game, created_at, updated_at, last_login_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         u.id,
         u.fullName,
         u.email.toLowerCase(),
         hashPassword(u.password),
+        u.company || 'Bee Executive',
         u.department,
         u.role,
         u.status,
@@ -345,6 +359,7 @@ export function mapUserPublic(row) {
     id: row.id,
     fullName: row.full_name,
     email: row.email,
+    company: row.company || 'Bee Executive',
     department: row.department,
     role: row.role,
     status: row.status,
@@ -454,6 +469,24 @@ export async function getCmsConfig() {
       ...g,
       image: LEGACY_IMG_UPGRADES[g.image] || g.image,
     }));
+    const rawCalEvents = Array.isArray(parsed.calendarEvents) ? parsed.calendarEvents : DEFAULT_CMS.calendarEvents;
+    const isLegacyDecCalendar =
+      rawCalEvents.length > 0 && rawCalEvents[0]?.month === 'DEZ' && rawCalEvents[0]?.dayNumber === '20';
+    const calendarEvents = isLegacyDecCalendar ? DEFAULT_CMS.calendarEvents : rawCalEvents;
+    const calPage = { ...DEFAULT_CMS.pages.calendario, ...(parsed.pages?.calendario || {}) };
+    if (calPage.badge === '20 a 29 de Dezembro') {
+      calPage.badge = DEFAULT_CMS.pages.calendario.badge;
+      calPage.subtitle = DEFAULT_CMS.pages.calendario.subtitle;
+    }
+    const inscPage = { ...DEFAULT_CMS.pages.inscricao, ...(parsed.pages?.inscricao || {}) };
+    if (String(inscPage.subtitle || '').includes('20 de Dezembro')) {
+      inscPage.subtitle = DEFAULT_CMS.pages.inscricao.subtitle;
+    }
+    if (home.statsDatesValue === '20 de Dezembro') {
+      home.statsDatesValue = DEFAULT_CMS.home.statsDatesValue;
+      home.statsFinalsLabel = DEFAULT_CMS.home.statsFinalsLabel;
+      home.statsFinalsValue = DEFAULT_CMS.home.statsFinalsValue;
+    }
     return {
       ...DEFAULT_CMS,
       ...parsed,
@@ -463,12 +496,13 @@ export async function getCmsConfig() {
       pages: {
         competicoes: { ...DEFAULT_CMS.pages.competicoes, ...(parsed.pages?.competicoes || {}) },
         classificacao: { ...DEFAULT_CMS.pages.classificacao, ...(parsed.pages?.classificacao || {}) },
-        calendario: { ...DEFAULT_CMS.pages.calendario, ...(parsed.pages?.calendario || {}) },
+        calendario: calPage,
         regulamento: { ...DEFAULT_CMS.pages.regulamento, ...(parsed.pages?.regulamento || {}) },
         sobre: { ...DEFAULT_CMS.pages.sobre, ...(parsed.pages?.sobre || {}) },
-        inscricao: { ...DEFAULT_CMS.pages.inscricao, ...(parsed.pages?.inscricao || {}) },
+        inscricao: inscPage,
         auth: { ...DEFAULT_CMS.pages.auth, ...(parsed.pages?.auth || {}) },
       },
+      calendarEvents,
       rulesPillars:
         Array.isArray(parsed.rulesPillars) && parsed.rulesPillars.length > 0
           ? parsed.rulesPillars
@@ -556,6 +590,7 @@ export async function createUser({
   fullName,
   email,
   password,
+  company = 'Bee Executive',
   department,
   role = 'user',
   status = 'active',
@@ -568,14 +603,15 @@ export async function createUser({
   const ts = new Date().toISOString();
   await execute(
     `INSERT INTO users (
-      id, full_name, email, password_hash, department, role, status,
+      id, full_name, email, password_hash, company, department, role, status,
       phone, bio, avatar_url, favorite_game, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       id,
       fullName.trim(),
       email.trim().toLowerCase(),
       hashPassword(password),
+      String(company || 'Bee Executive').trim(),
       department.trim(),
       role === 'admin' ? 'admin' : 'user',
       status === 'blocked' ? 'blocked' : 'active',
@@ -597,6 +633,7 @@ export async function updateUserRecord(id, fields) {
 
   const fullName = fields.fullName !== undefined ? String(fields.fullName).trim() : existing.full_name;
   const email = fields.email !== undefined ? String(fields.email).trim().toLowerCase() : existing.email;
+  const company = fields.company !== undefined ? String(fields.company).trim() : (existing.company || 'Bee Executive');
   const department = fields.department !== undefined ? String(fields.department).trim() : existing.department;
   const role = fields.role !== undefined ? (fields.role === 'admin' ? 'admin' : 'user') : existing.role;
   const status = fields.status !== undefined ? (fields.status === 'blocked' ? 'blocked' : 'active') : existing.status;
@@ -608,13 +645,14 @@ export async function updateUserRecord(id, fields) {
 
   await execute(
     `UPDATE users
-     SET full_name = ?, email = ?, password_hash = ?, department = ?, role = ?, status = ?,
+     SET full_name = ?, email = ?, password_hash = ?, company = ?, department = ?, role = ?, status = ?,
          phone = ?, bio = ?, avatar_url = ?, favorite_game = ?, updated_at = ?
      WHERE id = ?`,
     [
       fullName,
       email,
       passwordHash,
+      company,
       department,
       role,
       status,
@@ -1003,7 +1041,7 @@ export async function setRankingAdjustment(userId, bonusPoints, reason = '') {
 
 export async function computeRankings(gameId = 'todos') {
   const users = await queryAll(
-    "SELECT id, full_name, department, avatar_url, favorite_game FROM users WHERE status = 'active' AND role != 'admin'"
+    "SELECT id, full_name, company, department, avatar_url, favorite_game FROM users WHERE status = 'active' AND role != 'admin'"
   );
 
   const matches =
@@ -1072,6 +1110,7 @@ export async function computeRankings(gameId = 'todos') {
       rank: 0,
       userId: u.id,
       fullName: u.full_name,
+      company: u.company || 'Bee Executive',
       department: u.department,
       avatarUrl: u.avatar_url || null,
       played,
@@ -1101,6 +1140,54 @@ export async function computeRankings(gameId = 'todos') {
   });
 
   return rows;
+}
+
+export async function getPublicShowcaseData() {
+  const realUsers = await queryAll(
+    "SELECT id, full_name, company, department, avatar_url FROM users WHERE status = 'active' AND role != 'admin' ORDER BY created_at DESC"
+  );
+
+  // Automatic elimination: as soon as at least 1 real user registers, all 10 fictitious employees are eliminated
+  if (realUsers.length === 0) {
+    return {
+      isDemoMode: true,
+      profiles: FICTITIOUS_EMPLOYEES.map((e) => ({
+        id: e.id,
+        fullName: e.fullName,
+        avatarUrl: e.avatarUrl,
+      })),
+      standings: FICTITIOUS_EMPLOYEES.map((e, idx) => ({
+        rank: idx + 1,
+        userId: e.id,
+        fullName: e.fullName,
+        company: e.company,
+        department: e.department,
+        avatarUrl: e.avatarUrl,
+        played: e.played,
+        wins: e.wins,
+        draws: e.draws,
+        losses: e.losses,
+        matchPoints: e.points,
+        bonusPoints: 0,
+        points: e.points,
+        winRate: e.winRate,
+        bestGame: e.bestGame,
+        streak: e.wins > 0 ? Math.min(3, e.wins) : 0,
+        recentForm: [],
+      })),
+    };
+  }
+
+  const standings = await computeRankings('todos');
+  return {
+    isDemoMode: false,
+    profiles: realUsers.map((u) => ({
+      id: u.id,
+      fullName: u.full_name,
+      avatarUrl: u.avatar_url || null,
+    })),
+    standings,
+  };
 }
 
 export async function getUserDashboardData(user) {
