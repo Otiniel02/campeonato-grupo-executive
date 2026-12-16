@@ -1,9 +1,7 @@
 import React, { useState } from 'react';
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
-  CheckCircle2,
   Eye,
   EyeOff,
   Loader2,
@@ -34,12 +32,10 @@ export const AuthPages: React.FC<AuthPageProps> = ({
   onAuthSuccess,
   onNavigate,
 }) => {
-  // Login state
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPwd, setShowPwd] = useState(false);
 
-  // Register state
   const [fullName, setFullName] = useState('');
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [favoriteGame, setFavoriteGame] = useState<GameId>('matraquilhos');
@@ -111,32 +107,31 @@ export const AuthPages: React.FC<AuthPageProps> = ({
   const pwdHasMix = /[A-Za-zÀ-ÿ]/.test(password) && /[0-9]/.test(password);
 
   return (
-    <section className="py-10 sm:py-14">
-      <div className="max-w-md mx-auto px-4 sm:px-6">
-        <div className="rounded-2xl border border-neutral-200/90 bg-white p-6 sm:p-8 shadow-sm">
+    <section className="relative overflow-hidden bg-[#07080a] py-10 sm:py-14 text-white">
+      <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="relative z-10 max-w-md mx-auto px-4 sm:px-6">
+        <div className="rounded-2xl border border-white/15 bg-[#111318] p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.7)]">
           <div className="mb-6 text-center">
             <div className="mb-4 flex justify-center">
-              <ExecutiveLogo logoUrl={logoUrl} className="h-7" />
+              <ExecutiveLogo inverted logoUrl={logoUrl} className="h-7" />
             </div>
 
-            {mode === 'entrar' && (
+            {mode === 'entrar' ? (
               <>
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111317]">
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                   Iniciar Sessão
                 </h1>
-                <p className="mt-1 text-xs sm:text-sm text-neutral-500">
-                  Acede ao teu painel pessoal, resultados e classificação.
+                <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+                  Acede às tuas estatísticas, resultados e classificação.
                 </p>
               </>
-            )}
-
-            {mode === 'registar' && (
+            ) : (
               <>
-                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111317]">
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                   Criar Conta
                 </h1>
-                <p className="mt-1 text-xs sm:text-sm text-neutral-500">
-                  Regista-te para acompanhar o teu percurso nos Campeonatos Internos.
+                <p className="mt-1 text-xs sm:text-sm text-neutral-400">
+                  Regista-te para acompanhar o teu percurso nas Competições Internas.
                 </p>
               </>
             )}
@@ -145,18 +140,17 @@ export const AuthPages: React.FC<AuthPageProps> = ({
           {error && (
             <div
               role="alert"
-              className="mb-4 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-xs font-semibold text-red-800"
+              className="mb-4 flex items-start gap-2.5 rounded-xl border border-white/25 bg-white/[0.08] px-3.5 py-2.5 text-xs font-semibold text-white"
             >
               <AlertCircle size={16} className="mt-0.5 shrink-0" />
               <span>{error}</span>
             </div>
           )}
 
-          {/* ==================== LOGIN ==================== */}
           {mode === 'entrar' && (
             <form onSubmit={handleLogin} className="space-y-4" noValidate>
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#111317]">
+                <label className="mb-1.5 block text-xs font-bold text-neutral-200">
                   E-mail corporativo
                 </label>
                 <div className="relative">
@@ -174,13 +168,13 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                     placeholder="nome@grupoexecutive.pt"
                     autoComplete="email"
                     required
-                    className="h-11 w-full rounded-lg border border-neutral-300 bg-white pl-10 pr-3.5 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
+                    className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] pl-10 pr-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="mb-1.5 block text-xs font-bold text-[#111317]">
+                <label className="mb-1.5 block text-xs font-bold text-neutral-200">
                   Palavra-passe
                 </label>
                 <div className="relative">
@@ -198,13 +192,13 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                     placeholder="••••••••"
                     autoComplete="current-password"
                     required
-                    className="h-11 w-full rounded-lg border border-neutral-300 bg-white pl-10 pr-10 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
+                    className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] pl-10 pr-10 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPwd((p) => !p)}
                     aria-label={showPwd ? 'Ocultar palavra-passe' : 'Mostrar palavra-passe'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-[#111317]"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-white"
                   >
                     {showPwd ? <EyeOff size={16} /> : <Eye size={16} />}
                   </button>
@@ -214,7 +208,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111317] px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#242830] disabled:opacity-60"
+                className="btn-metallic inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-[#08090c] disabled:opacity-60"
               >
                 {loading ? (
                   <>
@@ -229,14 +223,8 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                 )}
               </button>
 
-              <div className="rounded-xl border border-neutral-200/90 bg-[#f7f8fa] px-3.5 py-2.5 text-center text-[11px] leading-relaxed text-neutral-600">
-                Perdeste a palavra-passe? Contacta um{' '}
-                <strong className="font-bold text-[#111317]">administrador</strong> para definir um
-                novo acesso.
-              </div>
-
               {publicSettings.allowUserSignup && (
-                <p className="pt-2 text-center text-xs text-neutral-500">
+                <p className="pt-2 text-center text-xs text-neutral-400">
                   Ainda não tens conta?{' '}
                   <button
                     type="button"
@@ -244,7 +232,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       clearFeedback();
                       onNavigate('registar');
                     }}
-                    className="font-bold text-[#111317] underline underline-offset-2 hover:text-neutral-600"
+                    className="font-bold text-white underline underline-offset-2 hover:text-neutral-300"
                   >
                     Criar conta agora
                   </button>
@@ -253,20 +241,19 @@ export const AuthPages: React.FC<AuthPageProps> = ({
             </form>
           )}
 
-          {/* ==================== REGISTER ==================== */}
           {mode === 'registar' && (
             <>
               {!publicSettings.allowUserSignup ? (
-                <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-5 text-center">
-                  <ShieldCheck size={28} className="mx-auto mb-2 text-[#111317]" />
-                  <p className="text-sm font-bold text-[#111317]">Registos temporariamente encerrados</p>
-                  <p className="mt-1 text-xs text-neutral-600">
+                <div className="rounded-xl border border-white/15 bg-white/[0.04] p-5 text-center">
+                  <ShieldCheck size={28} className="mx-auto mb-2 text-white" />
+                  <p className="text-sm font-bold text-white">Registos temporariamente encerrados</p>
+                  <p className="mt-1 text-xs text-neutral-400">
                     Contacta a administração para solicitar a criação da tua conta.
                   </p>
                   <button
                     type="button"
                     onClick={() => onNavigate('entrar')}
-                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-[#111317] underline"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-bold text-white underline"
                   >
                     Voltar ao início de sessão
                   </button>
@@ -274,7 +261,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
               ) : (
                 <form onSubmit={handleRegister} className="space-y-3.5" noValidate>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
+                    <label className="mb-1 block text-xs font-bold text-neutral-200">
                       Nome completo
                     </label>
                     <input
@@ -286,12 +273,12 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       }}
                       placeholder="Ex.: Miguel Ferreira"
                       required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                     />
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
+                    <label className="mb-1 block text-xs font-bold text-neutral-200">
                       E-mail corporativo
                     </label>
                     <input
@@ -303,19 +290,19 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       }}
                       placeholder="nome@grupoexecutive.pt"
                       required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#111317]">
+                      <label className="mb-1 block text-xs font-bold text-neutral-200">
                         Departamento
                       </label>
                       <select
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                        className="h-11 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                       >
                         {DEPARTMENTS.map((d) => (
                           <option key={d} value={d}>
@@ -326,13 +313,13 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-bold text-[#111317]">
+                      <label className="mb-1 block text-xs font-bold text-neutral-200">
                         Modalidade preferida
                       </label>
                       <select
                         value={favoriteGame}
                         onChange={(e) => setFavoriteGame(e.target.value as GameId)}
-                        className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                        className="h-11 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                       >
                         {games.map((g) => (
                           <option key={g.id} value={g.id}>
@@ -344,7 +331,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
+                    <label className="mb-1 block text-xs font-bold text-neutral-200">
                       Palavra-passe
                     </label>
                     <input
@@ -356,20 +343,20 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       }}
                       placeholder="Mínimo 8 caracteres (letras e números)"
                       required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                     />
                     <div className="mt-1.5 flex items-center gap-3 text-[11px] font-semibold">
-                      <span className={pwdHasLen ? 'text-[#111317]' : 'text-neutral-400'}>
+                      <span className={pwdHasLen ? 'text-white' : 'text-neutral-500'}>
                         {pwdHasLen ? '✓' : '•'} 8+ caracteres
                       </span>
-                      <span className={pwdHasMix ? 'text-[#111317]' : 'text-neutral-400'}>
+                      <span className={pwdHasMix ? 'text-white' : 'text-neutral-500'}>
                         {pwdHasMix ? '✓' : '•'} Letras e números
                       </span>
                     </div>
                   </div>
 
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-[#111317]">
+                    <label className="mb-1 block text-xs font-bold text-neutral-200">
                       Confirmar palavra-passe
                     </label>
                     <input
@@ -381,14 +368,14 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       }}
                       placeholder="Repete a palavra-passe"
                       required
-                      className="h-11 w-full rounded-lg border border-neutral-300 bg-white px-3.5 text-sm font-medium text-[#111317] outline-none transition-all focus:border-[#111317] focus:ring-2 focus:ring-[#111317]/15"
+                      className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#111317] px-5 text-sm font-bold text-white shadow-sm transition-all hover:bg-[#242830] disabled:opacity-60"
+                    className="btn-metallic inline-flex h-11 w-full items-center justify-center gap-2 rounded-full px-5 text-sm font-extrabold text-[#08090c] disabled:opacity-60"
                   >
                     {loading ? (
                       <>
@@ -403,7 +390,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                     )}
                   </button>
 
-                  <p className="pt-2 text-center text-xs text-neutral-500">
+                  <p className="pt-2 text-center text-xs text-neutral-400">
                     Já tens conta?{' '}
                     <button
                       type="button"
@@ -411,7 +398,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                         clearFeedback();
                         onNavigate('entrar');
                       }}
-                      className="font-bold text-[#111317] underline underline-offset-2 hover:text-neutral-600"
+                      className="font-bold text-white underline underline-offset-2 hover:text-neutral-300"
                     >
                       Iniciar sessão
                     </button>

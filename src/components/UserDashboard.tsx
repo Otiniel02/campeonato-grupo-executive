@@ -42,6 +42,7 @@ import {
   ProgressionLineChart,
 } from './Charts';
 import { GameIcon } from './GameIcons';
+import { QuickNavBar } from './QuickNavBar';
 
 interface UserDashboardProps {
   user: User;
@@ -49,6 +50,7 @@ interface UserDashboardProps {
   onUserUpdated: (user: User) => void;
   onLogout: () => Promise<void>;
   onNavigate: (tab: NavTab) => void;
+  onGoToRegister: (gameId?: GameId) => void;
   onRegistrationsChanged: () => void;
 }
 
@@ -60,6 +62,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   onUserUpdated,
   onLogout,
   onNavigate,
+  onGoToRegister,
   onRegistrationsChanged,
 }) => {
   const [section, setSection] = useState<DashboardSection>('resumo');
@@ -67,17 +70,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // History filters
   const [historyGame, setHistoryGame] = useState<'todos' | GameId>('todos');
   const [historyOutcome, setHistoryOutcome] = useState<'todos' | MatchOutcome>('todos');
   const [cancelingRegId, setCancelingRegId] = useState<string | null>(null);
 
-  // Ranking modality filter
   const [rankingGame, setRankingGame] = useState<'todos' | GameId>('todos');
   const [rankingRows, setRankingRows] = useState<RankingEntry[]>([]);
   const [rankingLoading, setRankingLoading] = useState(false);
 
-  // Profile editing state
   const [fullName, setFullName] = useState(user.fullName);
   const [department, setDepartment] = useState(user.department);
   const [phone, setPhone] = useState(user.phone || '');
@@ -90,7 +90,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     null
   );
 
-  // Password change state
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmNewPassword, setConfirmNewPassword] = useState('');
@@ -233,7 +232,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
     return matchGame && matchOutcome;
   });
 
-  const navTabs: { id: DashboardSection; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
+  const navTabs: {
+    id: DashboardSection;
+    label: string;
+    icon: React.ComponentType<{ size?: number | string }>;
+  }[] = [
     { id: 'resumo', label: 'Visão Geral', icon: BarChart3 },
     { id: 'historico', label: 'Resultados & Histórico', icon: History },
     { id: 'classificacao', label: 'Classificação', icon: Trophy },
@@ -241,14 +244,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   ];
 
   return (
-    <>
-      {/* TOP PERSONAL HEADER BANNER */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0f1115] via-[#1c2028] to-[#343a46] pt-8 pb-14 text-white">
-        <div
-          className="pointer-events-none absolute -top-10 right-[8%] h-[150%] w-52 -skew-x-[28deg] bg-gradient-to-b from-white/10 to-transparent"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div className="relative overflow-hidden bg-[#07080a] text-white">
+      <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      {/* TOP PERSONAL HEADER */}
+      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               {user.avatarUrl ? (
@@ -258,13 +259,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   className="h-14 w-14 rounded-2xl object-cover ring-2 ring-white/25"
                 />
               ) : (
-                <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-lg font-extrabold text-[#111317]">
+                <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-lg font-extrabold text-[#08090c]">
                   {getInitials(user.fullName)}
                 </span>
               )}
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-300">
-                  <span>Painel Pessoal</span>
+                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-400">
+                  <span>Minhas Estatísticas</span>
                   <span>·</span>
                   <span>{user.department}</span>
                 </div>
@@ -277,8 +278,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 type="button"
-                onClick={() => onNavigate('inscricao')}
-                className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2 text-xs sm:text-sm font-bold text-[#111317] transition-all hover:bg-neutral-200"
+                onClick={() => onGoToRegister()}
+                className="btn-metallic inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-extrabold text-[#08090c]"
               >
                 <Plus size={15} />
                 <span>Nova Inscrição</span>
@@ -287,16 +288,16 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('admin')}
-                  className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-white/10 px-4 py-2 text-xs sm:text-sm font-semibold text-white transition-all hover:bg-white/20"
+                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:border-white/50 hover:bg-white/[0.12]"
                 >
                   <Shield size={15} />
-                  <span>Área de Administração</span>
+                  <span>Administração</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="inline-flex items-center gap-2 rounded-lg border border-white/20 px-3.5 py-2 text-xs sm:text-sm font-semibold text-neutral-200 transition-colors hover:border-white/40 hover:text-white"
+                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-semibold text-neutral-300 hover:border-white/40 hover:text-white"
               >
                 <LogOut size={15} />
                 <span>Sair</span>
@@ -306,10 +307,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       </section>
 
-      <section className="relative z-10 -mt-7 pb-12">
+      <section className="relative z-10 py-8 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           {/* SUB-NAVIGATION BAR */}
-          <div className="rounded-xl border border-neutral-200/90 bg-white p-1.5 shadow-sm">
+          <div className="rounded-2xl border border-white/12 bg-[#111318] p-1.5">
             <div className="flex flex-wrap gap-1">
               {navTabs.map((t) => {
                 const Icon = t.icon;
@@ -319,10 +320,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     key={t.id}
                     type="button"
                     onClick={() => setSection(t.id)}
-                    className={`inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs sm:text-sm font-bold transition-all ${
+                    className={`inline-flex flex-1 sm:flex-none items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold transition-all ${
                       active
-                        ? 'bg-[#111317] text-white shadow-xs'
-                        : 'text-neutral-600 hover:bg-neutral-100 hover:text-[#111317]'
+                        ? 'bg-white text-[#08090c] shadow-sm'
+                        : 'text-neutral-400 hover:bg-white/[0.06] hover:text-white'
                     }`}
                   >
                     <Icon size={16} />
@@ -334,14 +335,14 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
           </div>
 
           {loading ? (
-            <div className="flex h-64 items-center justify-center rounded-xl border border-neutral-200 bg-white">
-              <div className="flex items-center gap-2.5 text-sm font-semibold text-neutral-500">
-                <Loader2 size={18} className="animate-spin text-[#111317]" />
+            <div className="flex h-64 items-center justify-center rounded-2xl border border-white/12 bg-[#111318]">
+              <div className="flex items-center gap-2.5 text-sm font-semibold text-neutral-400">
+                <Loader2 size={18} className="animate-spin text-white" />
                 <span>A carregar os teus dados...</span>
               </div>
             </div>
           ) : error || !data ? (
-            <div className="rounded-xl border border-red-200 bg-white p-6 text-center text-sm font-semibold text-red-700">
+            <div className="rounded-2xl border border-white/20 bg-[#111318] p-6 text-center text-sm font-semibold text-white">
               {error || 'Erro ao carregar dados.'}
             </div>
           ) : (
@@ -349,14 +350,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               {/* ==================== TAB 1: VISÃO GERAL ==================== */}
               {section === 'resumo' && (
                 <div className="space-y-6">
-                  {/* KPI CARDS */}
                   <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="rounded-xl border border-[#111317] bg-[#111317] p-5 text-white shadow-sm">
+                    <div className="rounded-2xl border border-white/30 bg-white/[0.08] p-5">
                       <div className="flex items-center justify-between text-neutral-300">
                         <span className="text-xs font-semibold">Posição no Ranking</span>
                         <Trophy size={17} />
                       </div>
-                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold">
+                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-white">
                         #{data.summary.rank}
                         <span className="ml-1 text-xs font-semibold text-neutral-400">
                           de {Math.max(1, data.summary.totalRanked)}
@@ -369,81 +369,79 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-neutral-200/90 bg-white p-5 shadow-sm">
-                      <div className="flex items-center justify-between text-neutral-500">
+                    <div className="rounded-2xl border border-white/12 bg-[#111318] p-5">
+                      <div className="flex items-center justify-between text-neutral-400">
                         <span className="text-xs font-semibold">Pontos Totais</span>
-                        <Award size={17} className="text-[#111317]" />
+                        <Award size={17} className="text-white" />
                       </div>
-                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-[#111317]">
+                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-white">
                         {data.summary.points}
-                        <span className="ml-1 text-xs font-semibold text-neutral-500">pts</span>
+                        <span className="ml-1 text-xs font-semibold text-neutral-400">pts</span>
                       </div>
-                      <div className="mt-1.5 text-[11px] font-semibold text-neutral-500">
+                      <div className="mt-1.5 text-[11px] font-semibold text-neutral-400">
                         {data.summary.wins}V · {data.summary.draws}E · {data.summary.losses}D
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-neutral-200/90 bg-white p-5 shadow-sm">
-                      <div className="flex items-center justify-between text-neutral-500">
+                    <div className="rounded-2xl border border-white/12 bg-[#111318] p-5">
+                      <div className="flex items-center justify-between text-neutral-400">
                         <span className="text-xs font-semibold">Taxa de Vitória</span>
-                        <Activity size={17} className="text-[#111317]" />
+                        <Activity size={17} className="text-white" />
                       </div>
-                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-[#111317]">
+                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-white">
                         {data.summary.winRate}%
                       </div>
-                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-[#eceef2]">
+                      <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/10">
                         <div
-                          className="h-full rounded-full bg-[#111317]"
+                          className="h-full rounded-full bg-white"
                           style={{ width: `${data.summary.winRate}%` }}
                         />
                       </div>
                     </div>
 
-                    <div className="rounded-xl border border-neutral-200/90 bg-white p-5 shadow-sm">
-                      <div className="flex items-center justify-between text-neutral-500">
+                    <div className="rounded-2xl border border-white/12 bg-[#111318] p-5">
+                      <div className="flex items-center justify-between text-neutral-400">
                         <span className="text-xs font-semibold">Jogos & Sequência</span>
-                        <Flame size={17} className="text-[#111317]" />
+                        <Flame size={17} className="text-white" />
                       </div>
-                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-[#111317]">
+                      <div className="mt-2.5 text-2xl sm:text-3xl font-extrabold text-white">
                         {data.summary.played}
-                        <span className="ml-1.5 text-xs font-semibold text-neutral-500">
+                        <span className="ml-1.5 text-xs font-semibold text-neutral-400">
                           {data.summary.played === 1 ? 'jogo' : 'jogos'}
                         </span>
                       </div>
                       <div className="mt-1.5 flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-neutral-500">
+                        <span className="text-[11px] font-semibold text-neutral-400">
                           Série: {data.summary.streak}V
                         </span>
-                        <FormBadges form={data.summary.recentForm} />
+                        <FormBadges form={data.summary.recentForm} dark />
                       </div>
                     </div>
                   </div>
 
                   {/* CHARTS ROW */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div className="lg:col-span-7 rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
+                    <div className="lg:col-span-7 rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
                       <div className="mb-4 flex items-center justify-between">
                         <div>
-                          <h2 className="text-base font-extrabold text-[#111317]">
-                            Evolução de Pontos
-                          </h2>
-                          <p className="text-xs text-neutral-500">
+                          <h2 className="text-base font-extrabold text-white">Evolução de Pontos</h2>
+                          <p className="text-xs text-neutral-400">
                             Progressão acumulada ao longo das jornadas disputadas
                           </p>
                         </div>
-                        <span className="rounded-lg bg-[#eceef2] px-2.5 py-1 text-xs font-bold text-[#111317]">
+                        <span className="rounded-full border border-white/15 bg-white/[0.05] px-2.5 py-1 text-xs font-bold text-neutral-200">
                           {data.progression.length} registos
                         </span>
                       </div>
-                      <ProgressionLineChart data={data.progression} />
+                      <ProgressionLineChart data={data.progression} dark />
                     </div>
 
-                    <div className="lg:col-span-5 rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm flex flex-col justify-between">
+                    <div className="lg:col-span-5 rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6 flex flex-col justify-between">
                       <div>
-                        <h2 className="text-base font-extrabold text-[#111317]">
+                        <h2 className="text-base font-extrabold text-white">
                           Distribuição de Resultados
                         </h2>
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-neutral-400">
                           Balanço global das tuas participações
                         </p>
                       </div>
@@ -451,24 +449,41 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         wins={data.summary.wins}
                         draws={data.summary.draws}
                         losses={data.summary.losses}
+                        dark
                       />
-                      <div className="border-t border-neutral-100 pt-3 flex items-center justify-between text-xs text-neutral-500">
-                        <span>Inscrições activas</span>
-                        <strong className="text-[#111317]">
-                          {data.summary.activeRegistrations}{' '}
-                          {data.summary.activeRegistrations === 1 ? 'modalidade' : 'modalidades'}
-                        </strong>
+                      <div className="border-t border-white/10 pt-3 space-y-2">
+                        <div className="flex items-center justify-between text-xs text-neutral-400">
+                          <span>Inscrições activas</span>
+                          <strong className="text-white">
+                            {data.summary.activeRegistrations}{' '}
+                            {data.summary.activeRegistrations === 1 ? 'modalidade' : 'modalidades'}
+                          </strong>
+                        </div>
+                        {data.registrations.length > 0 && (
+                          <div className="flex flex-wrap gap-1.5">
+                            {data.registrations.map((reg) => (
+                              <span
+                                key={reg.id}
+                                className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-0.5 text-[11px] font-bold text-white"
+                              >
+                                <GameIcon gameId={reg.gameId} size={12} />
+                                <span>{getGameName(reg.gameId, cms.games)}</span>
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   </div>
 
                   {/* MODALITY BREAKDOWN + RECENT MATCHES */}
                   <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                    <div className="lg:col-span-5 rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
-                      <h2 className="mb-4 text-base font-extrabold text-[#111317]">
+                    <div className="lg:col-span-5 rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
+                      <h2 className="mb-4 text-base font-extrabold text-white">
                         Desempenho por Modalidade
                       </h2>
                       <HorizontalBarChart
+                        dark
                         items={data.byModality.map((m) => ({
                           label: getGameName(m.gameId, cms.games),
                           value: m.points,
@@ -480,57 +495,55 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       />
                     </div>
 
-                    <div className="lg:col-span-7 rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
+                    <div className="lg:col-span-7 rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
                       <div className="mb-4 flex items-center justify-between">
-                        <h2 className="text-base font-extrabold text-[#111317]">
-                          Resultados Recentes
-                        </h2>
+                        <h2 className="text-base font-extrabold text-white">Resultados Recentes</h2>
                         <button
                           type="button"
                           onClick={() => setSection('historico')}
-                          className="text-xs font-bold text-[#111317] hover:underline"
+                          className="text-xs font-bold text-neutral-300 hover:text-white hover:underline"
                         >
                           Ver histórico completo
                         </button>
                       </div>
 
                       {data.results.length === 0 ? (
-                        <div className="rounded-xl border border-dashed border-neutral-200 bg-[#f7f8fa] p-6 text-center text-xs text-neutral-500">
+                        <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] p-6 text-center text-xs text-neutral-400">
                           Ainda não tens resultados registados. Assim que jogares, os resultados
                           aparecem aqui automaticamente.
                         </div>
                       ) : (
-                        <div className="divide-y divide-neutral-100">
+                        <div className="divide-y divide-white/8">
                           {data.results.slice(0, 4).map((r) => (
                             <div
                               key={r.id}
                               className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
                             >
                               <div className="flex items-center gap-3 min-w-0">
-                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#eceef2] text-[#111317]">
+                                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/[0.05] text-white">
                                   <GameIcon gameId={r.gameId} size={18} />
                                 </span>
                                 <div className="min-w-0">
-                                  <div className="truncate text-sm font-bold text-[#111317]">
+                                  <div className="truncate text-sm font-bold text-white">
                                     vs {r.opponentName}
                                   </div>
-                                  <div className="text-xs text-neutral-500">
+                                  <div className="text-xs text-neutral-400">
                                     {getGameName(r.gameId, cms.games)} · {r.stage} · {r.playedAt}
                                   </div>
                                 </div>
                               </div>
 
                               <div className="flex items-center gap-2.5">
-                                <span className="rounded-md bg-[#f4f5f8] px-2.5 py-1 text-xs font-extrabold text-[#111317]">
+                                <span className="rounded-lg border border-white/12 bg-white/[0.05] px-2.5 py-1 text-xs font-extrabold text-white">
                                   {r.scoreLabel}
                                 </span>
                                 <span
                                   className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
                                     r.outcome === 'vitoria'
-                                      ? 'bg-[#111317] text-white'
+                                      ? 'bg-white text-[#08090c]'
                                       : r.outcome === 'empate'
-                                        ? 'bg-neutral-400 text-white'
-                                        : 'bg-[#e5e8ee] text-neutral-700'
+                                        ? 'bg-neutral-500 text-white'
+                                        : 'bg-white/10 text-neutral-300'
                                   }`}
                                 >
                                   {r.outcome === 'vitoria'
@@ -552,14 +565,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               {/* ==================== TAB 2: RESULTADOS & HISTÓRICO ==================== */}
               {section === 'historico' && (
                 <div className="space-y-6">
-                  {/* Personal Matches Table */}
-                  <div className="rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
+                  <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
                     <div className="mb-5 flex flex-col md:flex-row md:items-center justify-between gap-3">
                       <div>
-                        <h2 className="text-base sm:text-lg font-extrabold text-[#111317]">
+                        <h2 className="text-base sm:text-lg font-extrabold text-white">
                           Histórico de Resultados
                         </h2>
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-neutral-400">
                           Registo individual de todas as tuas partidas validadas.
                         </p>
                       </div>
@@ -567,7 +579,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         <select
                           value={historyGame}
                           onChange={(e) => setHistoryGame(e.target.value as 'todos' | GameId)}
-                          className="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-semibold text-[#111317]"
+                          className="h-9 rounded-full border border-white/15 bg-[#171a22] px-3 text-xs font-semibold text-white"
                         >
                           <option value="todos">Todas as modalidades</option>
                           {cms.games.map((g) => (
@@ -581,7 +593,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           onChange={(e) =>
                             setHistoryOutcome(e.target.value as 'todos' | MatchOutcome)
                           }
-                          className="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-semibold text-[#111317]"
+                          className="h-9 rounded-full border border-white/15 bg-[#171a22] px-3 text-xs font-semibold text-white"
                         >
                           <option value="todos">Todos os desfechos</option>
                           <option value="vitoria">Vitórias</option>
@@ -592,7 +604,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     </div>
 
                     {filteredResults.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-neutral-200 bg-[#f7f8fa] py-10 text-center text-sm text-neutral-500">
+                      <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] py-10 text-center text-sm text-neutral-400">
                         Sem registos para os filtros selecionados.
                       </div>
                     ) : (
@@ -600,7 +612,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         <div className="inline-block min-w-full align-middle px-5 sm:px-0">
                           <table className="min-w-[640px] w-full border-collapse text-left text-sm">
                             <thead>
-                              <tr className="border-b border-neutral-200 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                              <tr className="border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                                 <th className="py-2.5 pr-3">Data</th>
                                 <th className="py-2.5 px-3">Modalidade</th>
                                 <th className="py-2.5 px-3">Fase</th>
@@ -610,40 +622,40 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                                 <th className="py-2.5 pl-3 text-right">Pontos</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-neutral-100">
+                            <tbody className="divide-y divide-white/8">
                               {filteredResults.map((r) => (
-                                <tr key={r.id} className="hover:bg-neutral-50">
-                                  <td className="py-3 pr-3 whitespace-nowrap text-xs font-semibold text-neutral-600">
+                                <tr key={r.id} className="hover:bg-white/[0.03]">
+                                  <td className="py-3 pr-3 whitespace-nowrap text-xs font-semibold text-neutral-400">
                                     {r.playedAt}
                                   </td>
                                   <td className="py-3 px-3 whitespace-nowrap">
-                                    <span className="inline-flex items-center gap-1.5 rounded-md bg-[#eceef2] px-2.5 py-0.5 text-xs font-bold text-[#111317]">
+                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/12 bg-white/[0.05] px-2.5 py-0.5 text-xs font-bold text-white">
                                       <GameIcon gameId={r.gameId} size={14} />
                                       {getGameName(r.gameId, cms.games)}
                                     </span>
                                   </td>
-                                  <td className="py-3 px-3 whitespace-nowrap text-xs text-neutral-600">
+                                  <td className="py-3 px-3 whitespace-nowrap text-xs text-neutral-400">
                                     {r.stage}
                                   </td>
-                                  <td className="py-3 px-3 font-bold text-[#111317]">
+                                  <td className="py-3 px-3 font-bold text-white">
                                     <div>{r.opponentName}</div>
                                     {r.notes && (
-                                      <div className="text-[11px] font-normal text-neutral-500">
+                                      <div className="text-[11px] font-normal text-neutral-400">
                                         {r.notes}
                                       </div>
                                     )}
                                   </td>
-                                  <td className="py-3 px-3 text-center font-extrabold text-[#111317]">
+                                  <td className="py-3 px-3 text-center font-extrabold text-white">
                                     {r.scoreLabel}
                                   </td>
                                   <td className="py-3 px-3 whitespace-nowrap">
                                     <span
                                       className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold ${
                                         r.outcome === 'vitoria'
-                                          ? 'bg-[#111317] text-white'
+                                          ? 'bg-white text-[#08090c]'
                                           : r.outcome === 'empate'
-                                            ? 'bg-neutral-400 text-white'
-                                            : 'bg-[#e5e8ee] text-neutral-700'
+                                            ? 'bg-neutral-500 text-white'
+                                            : 'bg-white/10 text-neutral-300'
                                       }`}
                                     >
                                       {r.outcome === 'vitoria'
@@ -653,7 +665,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                                           : 'Derrota'}
                                     </span>
                                   </td>
-                                  <td className="py-3 pl-3 text-right font-extrabold text-[#111317]">
+                                  <td className="py-3 pl-3 text-right font-extrabold text-white">
                                     +{r.points}
                                   </td>
                                 </tr>
@@ -666,20 +678,20 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </div>
 
                   {/* Personal Active Registrations */}
-                  <div className="rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
-                    <div className="mb-4 flex items-center justify-between">
+                  <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
+                    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                       <div>
-                        <h2 className="text-base sm:text-lg font-extrabold text-[#111317]">
+                        <h2 className="text-base sm:text-lg font-extrabold text-white">
                           As Minhas Inscrições
                         </h2>
-                        <p className="text-xs text-neutral-500">
+                        <p className="text-xs text-neutral-400">
                           Modalidades em que te encontras actualmente inscrito.
                         </p>
                       </div>
                       <button
                         type="button"
-                        onClick={() => onNavigate('inscricao')}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#242830]"
+                        onClick={() => onGoToRegister()}
+                        className="btn-metallic inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-[#08090c]"
                       >
                         <Plus size={14} />
                         <span>Inscrever noutra modalidade</span>
@@ -687,7 +699,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     </div>
 
                     {data.registrations.length === 0 ? (
-                      <div className="rounded-xl border border-dashed border-neutral-200 bg-[#f7f8fa] py-8 text-center text-sm text-neutral-500">
+                      <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] py-8 text-center text-sm text-neutral-400">
                         Ainda não tens inscrições activas nesta edição.
                       </div>
                     ) : (
@@ -695,22 +707,22 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         {data.registrations.map((reg) => (
                           <div
                             key={reg.id}
-                            className="flex items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4"
+                            className="flex items-center justify-between gap-3 rounded-xl border border-white/12 bg-white/[0.03] p-4"
                           >
                             <div className="flex items-center gap-3 min-w-0">
-                              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white text-[#111317] border border-neutral-200">
+                              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white">
                                 <GameIcon gameId={reg.gameId} size={19} />
                               </span>
                               <div className="min-w-0">
                                 <div className="flex items-center gap-2">
-                                  <strong className="text-sm font-extrabold text-[#111317] truncate">
+                                  <strong className="text-sm font-extrabold text-white truncate">
                                     {getGameName(reg.gameId, cms.games)}
                                   </strong>
-                                  <span className="rounded bg-[#111317] px-2 py-0.5 text-[10px] font-bold text-white">
+                                  <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#08090c]">
                                     {reg.status}
                                   </span>
                                 </div>
-                                <div className="mt-0.5 text-xs text-neutral-500">
+                                <div className="mt-0.5 text-xs text-neutral-400">
                                   {reg.code} ·{' '}
                                   {reg.partnerName
                                     ? `Dupla com ${reg.partnerName}`
@@ -725,7 +737,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                               disabled={cancelingRegId === reg.id}
                               onClick={() => handleCancelRegistration(reg.id)}
                               title="Cancelar inscrição"
-                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-neutral-200 bg-white text-neutral-500 transition-colors hover:border-red-300 hover:text-red-600"
+                              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.04] text-neutral-400 transition-colors hover:border-white/50 hover:text-white"
                             >
                               {cancelingRegId === reg.id ? (
                                 <Loader2 size={14} className="animate-spin" />
@@ -743,13 +755,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
               {/* ==================== TAB 3: CLASSIFICAÇÃO ==================== */}
               {section === 'classificacao' && (
-                <div className="rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm space-y-5">
+                <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6 space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h2 className="text-base sm:text-lg font-extrabold text-[#111317]">
+                      <h2 className="text-base sm:text-lg font-extrabold text-white">
                         Posição na Classificação
                       </h2>
-                      <p className="text-xs text-neutral-500">
+                      <p className="text-xs text-neutral-400">
                         A tua linha surge destacada na tabela oficial.
                       </p>
                     </div>
@@ -762,10 +774,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           key={item.id}
                           type="button"
                           onClick={() => setRankingGame(item.id)}
-                          className={`rounded-lg border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          className={`rounded-full border px-3 py-1.5 text-xs font-bold transition-colors ${
                             rankingGame === item.id
-                              ? 'border-[#111317] bg-[#111317] text-white'
-                              : 'border-neutral-300 bg-white text-neutral-600 hover:border-[#111317]'
+                              ? 'border-white bg-white text-[#08090c]'
+                              : 'border-white/15 bg-white/[0.04] text-neutral-300 hover:border-white/40 hover:text-white'
                           }`}
                         >
                           {item.label}
@@ -775,7 +787,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </div>
 
                   {rankingLoading ? (
-                    <div className="py-10 text-center text-sm text-neutral-500">
+                    <div className="py-10 text-center text-sm text-neutral-400">
                       A carregar tabela...
                     </div>
                   ) : (
@@ -783,7 +795,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       <div className="inline-block min-w-full align-middle px-5 sm:px-0">
                         <table className="min-w-[600px] w-full border-collapse text-left text-sm">
                           <thead>
-                            <tr className="border-b border-neutral-200 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                            <tr className="border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                               <th className="py-2.5 pr-3">Pos.</th>
                               <th className="py-2.5 px-3">Participante</th>
                               <th className="py-2.5 px-3">Departamento</th>
@@ -793,26 +805,30 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                               <th className="py-2.5 pl-3 text-right">Pontos</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-neutral-100">
+                          <tbody className="divide-y divide-white/8">
                             {rankingRows.map((row) => {
                               const isMe = row.userId === user.id;
                               return (
                                 <tr
                                   key={row.userId}
-                                  className={isMe ? 'bg-[#111317] text-white' : 'hover:bg-neutral-50'}
+                                  className={
+                                    isMe
+                                      ? 'bg-white text-[#08090c]'
+                                      : 'text-white hover:bg-white/[0.03]'
+                                  }
                                 >
                                   <td className="py-3 pr-3 font-extrabold">#{row.rank}</td>
                                   <td className="py-3 px-3 font-bold">
                                     {row.fullName}{' '}
                                     {isMe && (
-                                      <span className="ml-1.5 rounded bg-white/20 px-1.5 py-0.5 text-[10px] font-bold">
+                                      <span className="ml-1.5 rounded bg-[#08090c] px-1.5 py-0.5 text-[10px] font-bold text-white">
                                         Tu
                                       </span>
                                     )}
                                   </td>
                                   <td
                                     className={`py-3 px-3 ${
-                                      isMe ? 'text-neutral-300' : 'text-neutral-600'
+                                      isMe ? 'text-neutral-700' : 'text-neutral-400'
                                     }`}
                                   >
                                     {row.department}
@@ -822,7 +838,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                                     {row.winRate}%
                                   </td>
                                   <td className="py-3 px-3">
-                                    <FormBadges form={row.recentForm} />
+                                    <FormBadges form={row.recentForm} dark={!isMe} />
                                   </td>
                                   <td className="py-3 pl-3 text-right font-extrabold">
                                     {row.points}
@@ -841,31 +857,29 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               {/* ==================== TAB 4: PERFIL ==================== */}
               {section === 'perfil' && (
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-                  {/* Profile Details Form */}
-                  <div className="lg:col-span-7 rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
-                    <h2 className="mb-1 text-base sm:text-lg font-extrabold text-[#111317]">
+                  <div className="lg:col-span-7 rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
+                    <h2 className="mb-1 text-base sm:text-lg font-extrabold text-white">
                       Dados Pessoais
                     </h2>
-                    <p className="mb-5 text-xs text-neutral-500">
-                      Mantém o teu perfil actualizado nos Campeonatos Internos.
+                    <p className="mb-5 text-xs text-neutral-400">
+                      Mantém o teu perfil actualizado nas Competições Internas.
                     </p>
 
                     <form onSubmit={handleSaveProfile} className="space-y-4">
-                      {/* Avatar picker */}
                       <div className="flex items-center gap-4">
                         {avatarPreview ? (
                           <img
                             src={avatarPreview}
                             alt={fullName}
-                            className="h-16 w-16 rounded-2xl object-cover border border-neutral-200"
+                            className="h-16 w-16 rounded-2xl object-cover border border-white/20"
                           />
                         ) : (
-                          <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-[#111317] text-lg font-extrabold text-white">
+                          <span className="inline-flex h-16 w-16 items-center justify-center rounded-2xl bg-white text-lg font-extrabold text-[#08090c]">
                             {getInitials(fullName)}
                           </span>
                         )}
                         <div>
-                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-xs font-bold text-[#111317] transition-colors hover:border-[#111317]">
+                          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-white/[0.05] px-3.5 py-2 text-xs font-bold text-white transition-colors hover:border-white/50">
                             <Camera size={14} />
                             <span>Alterar fotografia</span>
                             <input
@@ -875,7 +889,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                               className="sr-only"
                             />
                           </label>
-                          <p className="mt-1 text-[11px] text-neutral-500">
+                          <p className="mt-1 text-[11px] text-neutral-400">
                             PNG, JPG ou WEBP até 3 MB.
                           </p>
                         </div>
@@ -883,7 +897,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Nome completo
                           </label>
                           <input
@@ -891,32 +905,32 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             value={fullName}
                             onChange={(e) => setFullName(e.target.value)}
                             required
-                            className="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                            className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                           />
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             E-mail (identificador)
                           </label>
                           <input
                             type="email"
                             value={user.email}
                             disabled
-                            className="h-10 w-full rounded-lg border border-neutral-200 bg-neutral-100 px-3 text-sm text-neutral-500"
+                            className="h-10 w-full rounded-xl border border-white/10 bg-white/[0.02] px-3 text-sm text-neutral-500"
                           />
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Departamento
                           </label>
                           <select
                             value={department}
                             onChange={(e) => setDepartment(e.target.value)}
-                            className="h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                            className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                           >
                             {DEPARTMENTS.map((d) => (
                               <option key={d} value={d}>
@@ -927,13 +941,13 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         </div>
 
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Modalidade preferida
                           </label>
                           <select
                             value={favoriteGame}
                             onChange={(e) => setFavoriteGame(e.target.value as GameId)}
-                            className="h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                            className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                           >
                             {cms.games.map((g) => (
                               <option key={g.id} value={g.id}>
@@ -945,7 +959,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-bold text-[#111317]">
+                        <label className="mb-1 block text-xs font-bold text-neutral-200">
                           Contacto telefónico
                         </label>
                         <input
@@ -953,12 +967,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           value={phone}
                           onChange={(e) => setPhone(e.target.value)}
                           placeholder="+351 9XX XXX XXX"
-                          className="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                          className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                         />
                       </div>
 
                       <div>
-                        <label className="mb-1 block text-xs font-bold text-[#111317]">
+                        <label className="mb-1 block text-xs font-bold text-neutral-200">
                           Nota / Apresentação
                         </label>
                         <textarea
@@ -966,18 +980,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                           value={bio}
                           onChange={(e) => setBio(e.target.value)}
                           placeholder="Breve apresentação pessoal ou modalidade favorita..."
-                          className="w-full rounded-lg border border-neutral-300 p-3 text-sm font-medium text-[#111317] outline-none focus:border-[#111317]"
+                          className="w-full rounded-xl border border-white/15 bg-white/[0.05] p-3 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
                         />
                       </div>
 
                       {profileFeedback && (
-                        <div
-                          className={`rounded-lg px-3.5 py-2 text-xs font-semibold ${
-                            profileFeedback.type === 'ok'
-                              ? 'bg-[#f4f5f8] text-[#111317] border border-neutral-200'
-                              : 'bg-red-50 text-red-700 border border-red-200'
-                          }`}
-                        >
+                        <div className="rounded-xl border border-white/20 bg-white/[0.07] px-3.5 py-2 text-xs font-semibold text-white">
                           {profileFeedback.msg}
                         </div>
                       )}
@@ -985,7 +993,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       <button
                         type="submit"
                         disabled={savingProfile}
-                        className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#111317] px-5 text-sm font-bold text-white hover:bg-[#242830] disabled:opacity-60"
+                        className="btn-metallic inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-extrabold text-[#08090c] disabled:opacity-60"
                       >
                         {savingProfile ? (
                           <Loader2 size={15} className="animate-spin" />
@@ -997,19 +1005,18 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                     </form>
                   </div>
 
-                  {/* Security & Password Change */}
                   <div className="lg:col-span-5 space-y-5">
-                    <div className="rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
+                    <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
                       <div className="mb-4 flex items-center gap-2">
-                        <KeyRound size={18} className="text-[#111317]" />
-                        <h2 className="text-base font-extrabold text-[#111317]">
+                        <KeyRound size={18} className="text-white" />
+                        <h2 className="text-base font-extrabold text-white">
                           Alterar Palavra-passe
                         </h2>
                       </div>
 
                       <form onSubmit={handleChangePassword} className="space-y-3.5">
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Palavra-passe actual
                           </label>
                           <input
@@ -1017,11 +1024,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             value={currentPassword}
                             onChange={(e) => setCurrentPassword(e.target.value)}
                             required
-                            className="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-[#111317]"
+                            className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none focus:border-white/60"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Nova palavra-passe
                           </label>
                           <input
@@ -1030,11 +1037,11 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             onChange={(e) => setNewPassword(e.target.value)}
                             placeholder="Mínimo 8 caracteres (letras e números)"
                             required
-                            className="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-[#111317]"
+                            className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none focus:border-white/60"
                           />
                         </div>
                         <div>
-                          <label className="mb-1 block text-xs font-bold text-[#111317]">
+                          <label className="mb-1 block text-xs font-bold text-neutral-200">
                             Confirmar nova palavra-passe
                           </label>
                           <input
@@ -1042,18 +1049,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             value={confirmNewPassword}
                             onChange={(e) => setConfirmNewPassword(e.target.value)}
                             required
-                            className="h-10 w-full rounded-lg border border-neutral-300 px-3 text-sm outline-none focus:border-[#111317]"
+                            className="h-10 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3 text-sm text-white outline-none focus:border-white/60"
                           />
                         </div>
 
                         {pwdFeedback && (
-                          <div
-                            className={`rounded-lg px-3 py-2 text-xs font-semibold ${
-                              pwdFeedback.type === 'ok'
-                                ? 'bg-[#f4f5f8] text-[#111317] border border-neutral-200'
-                                : 'bg-red-50 text-red-700 border border-red-200'
-                            }`}
-                          >
+                          <div className="rounded-xl border border-white/20 bg-white/[0.07] px-3 py-2 text-xs font-semibold text-white">
                             {pwdFeedback.msg}
                           </div>
                         )}
@@ -1061,7 +1062,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         <button
                           type="submit"
                           disabled={savingPwd}
-                          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[#111317] px-4 text-xs sm:text-sm font-bold text-white hover:bg-[#242830] disabled:opacity-60"
+                          className="btn-metallic inline-flex h-10 w-full items-center justify-center gap-2 rounded-full px-4 text-xs sm:text-sm font-extrabold text-[#08090c] disabled:opacity-60"
                         >
                           {savingPwd ? (
                             <Loader2 size={15} className="animate-spin" />
@@ -1073,25 +1074,25 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                       </form>
                     </div>
 
-                    <div className="rounded-xl border border-neutral-200/90 bg-white p-5 shadow-sm text-xs text-neutral-600 space-y-2">
-                      <div className="flex items-center gap-2 font-bold text-[#111317]">
+                    <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 text-xs text-neutral-400 space-y-2">
+                      <div className="flex items-center gap-2 font-bold text-white">
                         <Calendar size={15} />
                         <span>Informação da Conta</span>
                       </div>
                       <div className="flex justify-between">
                         <span>Nível de acesso</span>
-                        <strong className="text-[#111317]">
+                        <strong className="text-white">
                           {user.role === 'admin' ? 'Administrador' : 'Participante'}
                         </strong>
                       </div>
                       <div className="flex justify-between">
                         <span>Conta criada em</span>
-                        <strong className="text-[#111317]">{user.createdAt.slice(0, 10)}</strong>
+                        <strong className="text-white">{user.createdAt.slice(0, 10)}</strong>
                       </div>
                       {user.lastLoginAt && (
                         <div className="flex justify-between">
                           <span>Último acesso</span>
-                          <strong className="text-[#111317]">
+                          <strong className="text-white">
                             {user.lastLoginAt.replace('T', ' ').slice(0, 16)}
                           </strong>
                         </div>
@@ -1102,8 +1103,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               )}
             </>
           )}
+
+          <QuickNavBar activeTab="painel" user={user} onNavigate={onNavigate} />
         </div>
       </section>
-    </>
+    </div>
   );
 };

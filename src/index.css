@@ -14,8 +14,8 @@
     margin: 0;
     padding: 0;
     font-family: var(--font-sans);
-    background-color: #eceef2;
-    color: #111317;
+    background-color: #07080a;
+    color: #f5f6f8;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -26,41 +26,40 @@
   }
 }
 
-/* ==================== HERO MONOCHROME BACKDROP ==================== */
-.exec-hero-bg {
-  background-image: url('/images/executive-hero-mono.jpg');
-  background-size: cover;
-  background-position: right center;
-  background-repeat: no-repeat;
+/* ==================== ARENA DARK BACKDROP ==================== */
+.arena-spotlight {
+  background:
+    radial-gradient(50% 52% at 76% 28%, rgba(255, 255, 255, 0.085) 0%, rgba(212, 175, 55, 0.045) 36%, rgba(7, 8, 10, 0) 72%),
+    radial-gradient(45% 45% at 16% 20%, rgba(255, 255, 255, 0.045) 0%, rgba(7, 8, 10, 0) 70%);
 }
 
-.exec-hero-scrim {
-  background: linear-gradient(
-    90deg,
-    rgba(236, 238, 242, 0.97) 0%,
-    rgba(236, 238, 242, 0.9) 34%,
-    rgba(236, 238, 242, 0.45) 48%,
-    rgba(236, 238, 242, 0.05) 62%,
-    rgba(236, 238, 242, 0) 72%
-  );
+.arena-left-chess-mask {
+  -webkit-mask-image: radial-gradient(ellipse 70% 75% at 15% 58%, rgba(0, 0, 0, 0.9) 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 75% at 15% 58%, rgba(0, 0, 0, 0.9) 10%, transparent 72%);
 }
 
-@media (max-width: 1023px) {
-  .exec-hero-scrim {
-    background: linear-gradient(
-      180deg,
-      rgba(236, 238, 242, 0.94) 0%,
-      rgba(236, 238, 242, 0.88) 55%,
-      rgba(236, 238, 242, 0.78) 100%
-    );
-  }
+/* Metallic silver CTA button */
+.btn-metallic {
+  background: linear-gradient(180deg, #ffffff 0%, #e7e9ee 52%, #cfd4dc 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 10px 28px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
-/* ==================== SMOOTH SITE-WIDE ANIMATIONS ==================== */
+.btn-metallic:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #f3f4f6 55%, #dde1e7 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 36px rgba(255, 255, 255, 0.14),
+    0 0 0 1px rgba(255, 255, 255, 0.65);
+}
+
+/* ==================== GAMIFIED SMOOTH ANIMATIONS ==================== */
 @keyframes pageFadeSlide {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -71,16 +70,36 @@
 @keyframes modalBackdropIn {
   from {
     opacity: 0;
+    backdrop-filter: blur(0px);
   }
   to {
     opacity: 1;
+    backdrop-filter: blur(10px);
+  }
+}
+
+@keyframes gamifiedModalIn {
+  0% {
+    opacity: 0;
+    transform: translateY(26px) scale(0.93);
+    filter: blur(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: translateY(-2px) scale(1.006);
+    filter: blur(0px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0px);
   }
 }
 
 @keyframes modalPanelIn {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.97);
+    transform: translateY(16px) scale(0.96);
   }
   to {
     opacity: 1;
@@ -91,37 +110,79 @@
 @keyframes dropdownIn {
   from {
     opacity: 0;
-    transform: translateY(-6px);
+    transform: translateY(-6px) scale(0.98);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
 }
 
-@keyframes heroZoomSubtle {
-  from {
-    transform: scale(1.04);
+@keyframes trophyFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
   }
-  to {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes energySweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+@keyframes popBadge {
+  0% {
+    opacity: 0;
+    transform: scale(0.75);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 1;
     transform: scale(1);
   }
 }
 
 .page-enter {
-  animation: pageFadeSlide 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: pageFadeSlide 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.hero-bg-animate {
-  animation: heroZoomSubtle 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+.trophy-ambient {
+  animation: trophyFloat 5.8s ease-in-out infinite;
 }
 
 .modal-backdrop-enter {
-  animation: modalBackdropIn 0.22s ease-out both;
+  animation: modalBackdropIn 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .modal-panel-enter {
-  animation: modalPanelIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: modalPanelIn 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gamified-modal-enter {
+  animation: gamifiedModalIn 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.gamified-energy-line::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.85), transparent);
+  animation: energySweep 2.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.pop-badge {
+  animation: popBadge 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .dropdown-enter {
@@ -131,19 +192,19 @@
 /* Scroll-Reveal Utility */
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition:
-    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
 
 .reveal--left {
-  transform: translateX(-18px);
+  transform: translateX(-14px);
 }
 
 .reveal--right {
-  transform: translateX(18px);
+  transform: translateX(14px);
 }
 
 .reveal--visible {
@@ -156,9 +217,12 @@
     scroll-behavior: auto;
   }
   .page-enter,
-  .hero-bg-animate,
+  .trophy-ambient,
   .modal-backdrop-enter,
   .modal-panel-enter,
+  .gamified-modal-enter,
+  .gamified-energy-line::after,
+  .pop-badge,
   .dropdown-enter {
     animation: none !important;
   }

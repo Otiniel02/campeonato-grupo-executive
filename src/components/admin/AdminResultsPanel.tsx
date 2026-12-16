@@ -465,7 +465,7 @@ export const AdminResultsPanel: React.FC<AdminResultsPanelProps> = ({
                     </td>
                     <td className="py-3 px-3 text-center font-bold">{row.winRate}%</td>
                     <td className="py-3 px-3">
-                      <FormBadges form={row.recentForm} />
+                      <FormBadges form={row.recentForm} dark={false} />
                     </td>
                     <td className="py-3 px-3 text-right font-extrabold text-[#111317]">
                       {row.points}

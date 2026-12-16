@@ -1,6 +1,14 @@
 import React from 'react';
-import { ArrowRight, Calendar, Medal, Trophy, Users } from 'lucide-react';
-import { getInitials } from '../data/championshipData';
+import {
+  ArrowRight,
+  BarChart3,
+  BookOpen,
+  Calendar,
+  Gamepad2,
+  Info,
+  Medal,
+  Trophy,
+} from 'lucide-react';
 import { CmsConfig, GameId, NavTab, RankingEntry, Registration, User } from '../types';
 import { CustomSectionsRenderer } from './CustomSectionsRenderer';
 import { GameIcon } from './GameIcons';
@@ -18,344 +26,255 @@ interface HomePageProps {
 export const HomePage: React.FC<HomePageProps> = ({
   cms,
   registrations,
-  topRankings,
   user,
   onGoToRegister,
   onNavigate,
 }) => {
-  const { home, brand, games } = cms;
+  const { home, games } = cms;
+
+  const isLegacyCopy =
+    home.heroTitleLine1 === 'Campeonatos Internos' &&
+    home.heroPrimaryCta === 'Inscrever-me Agora';
+  const headlineLine1 = isLegacyCopy
+    ? 'Competições Internas'
+    : home.heroTitleLine1 || 'Competições Internas';
+  const headlinePrefix = isLegacyCopy ? 'do Grupo' : home.heroTitlePrefix || 'do Grupo';
+  const headlineHighlight = isLegacyCopy ? 'Executive' : home.heroTitleHighlight || 'Executive';
+  const heroSubtitle = isLegacyCopy
+    ? 'Participa, representa o teu departamento e conquista o título.'
+    : home.heroSubtitle;
+  const primaryCta = isLegacyCopy
+    ? 'Inscreve-te Agora'
+    : home.heroPrimaryCta || 'Inscreve-te Agora';
 
   return (
-    <>
-      {/* EXECUTIVE HERO */}
-      <section className="relative overflow-hidden border-b border-neutral-300/70 bg-[#eceef2] pt-10 pb-16 sm:pt-12 sm:pb-20 lg:pt-16 lg:pb-24">
-        <div
-          className="exec-hero-bg hero-bg-animate pointer-events-none absolute inset-0 opacity-25 lg:opacity-100"
-          style={brand.heroImageUrl ? { backgroundImage: `url('${brand.heroImageUrl}')` } : undefined}
-          aria-hidden="true"
+    <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
+      {/* ==================== DARK ARENA BACKDROP ==================== */}
+      <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      <div
+        className="pointer-events-none absolute -top-24 left-[4%] h-[460px] w-40 -skew-x-[26deg] bg-gradient-to-b from-white/[0.045] to-transparent"
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -top-20 right-[6%] h-[480px] w-56 skew-x-[24deg] bg-gradient-to-b from-white/[0.05] to-transparent"
+        aria-hidden="true"
+      />
+
+      <div
+        className="arena-left-chess-mask pointer-events-none absolute left-0 top-12 hidden xl:block h-[360px] w-[260px] opacity-20"
+        aria-hidden="true"
+      >
+        <img
+          src="/images/xadrez.png"
+          alt=""
+          className="h-full w-full object-cover grayscale contrast-125 blur-[2px]"
         />
-        <div className="exec-hero-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+      </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-xl">
-            <Reveal delay={0}>
-              <div className="mb-3.5 inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold uppercase tracking-wider text-neutral-600">
-                <span className="inline-block h-0.5 w-6 rounded-full bg-[#111317]" />
-                <span>{home.heroBadge}</span>
-              </div>
-            </Reveal>
-
-            <Reveal delay={70}>
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-[#111317] leading-[1.12]">
-                {home.heroTitleLine1}
-                <br />
-                {home.heroTitlePrefix}{' '}
-                <span className="bg-gradient-to-r from-[#111317] via-[#4b5260] to-[#6b7280] bg-clip-text text-transparent">
-                  {home.heroTitleHighlight}
-                </span>
-              </h1>
-            </Reveal>
-
-            <Reveal delay={140}>
-              <p className="mt-4 max-w-[50ch] text-sm sm:text-base leading-relaxed text-neutral-600">
-                {home.heroSubtitle}
-              </p>
-            </Reveal>
-
-            <Reveal delay={210}>
-              <div className="mt-6 flex flex-col sm:flex-row sm:items-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => onGoToRegister()}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg bg-[#111317] px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#242830] hover:shadow-md active:translate-y-0"
-                >
-                  <Trophy size={17} strokeWidth={2.1} />
-                  <span>{home.heroPrimaryCta}</span>
-                  <ArrowRight size={16} />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => onNavigate(user ? 'classificacao' : 'calendario')}
-                  className="inline-flex w-full sm:w-auto items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-5 py-3 text-sm font-semibold text-[#111317] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:border-[#111317] hover:bg-neutral-50"
-                >
-                  {user ? (
-                    <>
-                      <Medal size={17} strokeWidth={2} />
-                      <span>{home.heroSecondaryCta}</span>
-                    </>
-                  ) : (
-                    <>
-                      <Calendar size={17} strokeWidth={2} />
-                      <span>Ver Calendário</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* FLOATING 3-STATS BAR */}
-      <section className="relative z-20 -mt-8 sm:-mt-10">
+      {/* ==================== HERO SECTION WITH LARGER GOLDEN PNG TROPHY ==================== */}
+      <section className="relative z-10 pt-8 pb-8 sm:pt-10 sm:pb-10 lg:pt-12 lg:pb-12">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal delay={160}>
-            <div className="grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-neutral-200 rounded-xl border border-neutral-200/90 bg-white shadow-md">
-              <div className="flex items-center gap-3.5 p-4 sm:p-5 md:justify-center">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#eceef2] text-[#111317]">
-                  <Calendar size={20} strokeWidth={2} />
-                </span>
-                <div>
-                  <span className="block text-xs font-medium text-neutral-500">
-                    {home.statsDatesLabel}
+          <div className="grid grid-cols-1 md:grid-cols-12 items-center gap-8 lg:gap-10">
+            {/* Left: Headline, Short Support Text & Metallic CTA */}
+            <div className="md:col-span-7 text-center md:text-left">
+              <Reveal delay={0}>
+                <h1 className="text-3xl sm:text-4xl lg:text-[48px] font-extrabold tracking-tight text-white leading-[1.08]">
+                  {headlineLine1}
+                  <br />
+                  <span>{headlinePrefix} </span>
+                  <span className="bg-gradient-to-b from-neutral-100 via-neutral-400 to-neutral-500 bg-clip-text text-transparent">
+                    {headlineHighlight}
                   </span>
-                  <strong className="block text-sm sm:text-base font-extrabold text-[#111317]">
-                    {home.statsDatesValue}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 p-4 sm:p-5 md:justify-center">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#eceef2] text-[#111317]">
-                  <Users size={20} strokeWidth={2} />
-                </span>
-                <div>
-                  <span className="block text-xs font-medium text-neutral-500">
-                    {home.statsParticipantsLabel}
-                  </span>
-                  <strong className="block text-sm sm:text-base font-extrabold text-[#111317]">
-                    {registrations.length}{' '}
-                    {registrations.length === 1 ? 'participante' : 'participantes'}
-                  </strong>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-3.5 p-4 sm:p-5 md:justify-center">
-                <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-[#eceef2] text-[#111317]">
-                  <Trophy size={20} strokeWidth={2} />
-                </span>
-                <div>
-                  <span className="block text-xs font-medium text-neutral-500">
-                    {home.statsFinalsLabel}
-                  </span>
-                  <strong className="block text-sm sm:text-base font-extrabold text-[#111317]">
-                    {home.statsFinalsValue}
-                  </strong>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      {/* MODALIDADES EM COMPETIÇÃO */}
-      <section className="py-8 sm:py-10 lg:py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-              <h2 className="inline-flex items-center gap-2.5 text-xl sm:text-2xl font-extrabold tracking-tight text-[#111317]">
-                <span className="inline-block h-0.5 w-6 rounded-full bg-[#111317]" />
-                <span>{home.modalitiesHeading}</span>
-              </h2>
-
-              <button
-                type="button"
-                onClick={() => onNavigate('competicoes')}
-                className="inline-flex items-center gap-1.5 text-sm font-bold text-[#111317] transition-all hover:gap-2.5 hover:text-neutral-600"
-              >
-                <span>Ver todas</span>
-                <ArrowRight size={16} />
-              </button>
-            </div>
-          </Reveal>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {games.map((game, idx) => (
-              <Reveal key={game.id} delay={idx * 75} className="h-full">
-                <button
-                  type="button"
-                  onClick={() => onGoToRegister(game.id)}
-                  className="group flex h-full w-full flex-col overflow-hidden rounded-xl border border-neutral-200/90 bg-white text-left shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-[#111317] hover:shadow-md"
-                >
-                  <div className="aspect-video w-full overflow-hidden bg-[#14171c]">
-                    <img
-                      src={game.image}
-                      alt={game.name}
-                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-                    />
-                  </div>
-
-                  <div className="flex flex-1 flex-col p-4 sm:p-5">
-                    <div className="mb-4 flex items-start gap-3">
-                      <GameIcon
-                        gameId={game.id}
-                        size={22}
-                        className="mt-0.5 shrink-0 text-[#111317] transition-transform duration-200 group-hover:scale-110"
-                      />
-                      <div className="min-w-0">
-                        <h3 className="text-base font-extrabold text-[#111317] leading-snug">
-                          {game.name}
-                        </h3>
-                        <p className="mt-1 text-xs sm:text-sm leading-relaxed text-neutral-600">
-                          {game.cardDescription}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-auto flex items-center justify-between pt-1">
-                      <span className="inline-flex items-center rounded-lg bg-[#eceef2] px-2.5 py-1 text-xs font-bold text-[#111317]">
-                        {game.badgeLabel}
-                      </span>
-                      <span
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#eceef2] text-[#111317] transition-all duration-200 group-hover:translate-x-1 group-hover:bg-[#111317] group-hover:text-white"
-                        aria-hidden="true"
-                      >
-                        <ArrowRight size={15} strokeWidth={2.3} />
-                      </span>
-                    </div>
-                  </div>
-                </button>
+                </h1>
               </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
 
-      {/* LIVE TOP 3 PODIUM STRIP (AUTHENTICATED USERS ONLY) */}
-      {user && topRankings.length > 0 && (
-        <section className="pb-8 sm:pb-10">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <Reveal>
-              <div className="rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
-                <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5">
-                    <span className="inline-block h-0.5 w-5 rounded-full bg-[#111317]" />
-                    <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-[#111317]">
-                      Pódio Actual
-                    </h2>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => onNavigate(user ? 'painel' : 'entrar')}
-                      className="text-xs font-bold text-neutral-500 hover:text-[#111317]"
-                    >
-                      {user ? 'O meu desempenho' : 'Ver a minha posição'}
-                    </button>
+              <Reveal delay={60}>
+                <p className="mt-3 mx-auto md:mx-0 max-w-[44ch] text-sm sm:text-base leading-relaxed text-neutral-300">
+                  {heroSubtitle}
+                </p>
+              </Reveal>
+
+              <Reveal delay={120}>
+                <div className="mt-5 flex flex-wrap items-center justify-center md:justify-start gap-3">
+                  <button
+                    type="button"
+                    onClick={() => onGoToRegister()}
+                    className="btn-metallic group inline-flex items-center justify-center gap-2.5 rounded-full px-6 py-3 text-sm sm:text-[15px] font-extrabold text-[#08090c] transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+                  >
+                    <Gamepad2 size={18} strokeWidth={2.2} />
+                    <span>{primaryCta}</span>
+                    <ArrowRight
+                      size={16}
+                      strokeWidth={2.4}
+                      className="transition-transform duration-200 group-hover:translate-x-1"
+                    />
+                  </button>
+
+                  {user && (
                     <button
                       type="button"
                       onClick={() => onNavigate('classificacao')}
-                      className="inline-flex items-center gap-1 text-xs sm:text-sm font-bold text-[#111317] hover:text-neutral-600"
+                      className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-neutral-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.1]"
                     >
-                      <span>Tabela completa</span>
-                      <ArrowRight size={15} />
+                      <Medal size={16} />
+                      <span>Ver Classificação</span>
                     </button>
-                  </div>
+                  )}
                 </div>
+              </Reveal>
+            </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-                  {topRankings.slice(0, 3).map((entry, idx) => (
-                    <div
-                      key={entry.userId}
-                      className={`flex items-center justify-between gap-3 rounded-xl border p-4 ${
-                        idx === 0
-                          ? 'border-[#111317] bg-[#111317] text-white'
-                          : 'border-neutral-200 bg-[#f7f8fa] text-[#111317]'
-                      }`}
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-extrabold ${
-                            idx === 0
-                              ? 'bg-white text-[#111317]'
-                              : 'bg-[#111317] text-white'
-                          }`}
-                        >
-                          {entry.avatarUrl ? (
-                            <img
-                              src={entry.avatarUrl}
-                              alt={entry.fullName}
-                              className="h-full w-full rounded-lg object-cover"
-                            />
-                          ) : (
-                            getInitials(entry.fullName)
-                          )}
+            {/* Right: Larger Realistic Transparent Golden Trophy PNG */}
+            <div className="md:col-span-5 flex justify-center md:justify-end">
+              <Reveal delay={80} className="relative flex items-center justify-center">
+                <div
+                  className="pointer-events-none absolute h-56 w-56 sm:h-64 sm:w-64 lg:h-72 lg:w-72 rounded-full bg-amber-400/14 blur-3xl"
+                  aria-hidden="true"
+                />
+                <img
+                  src="/images/hero-trophy-gold.png"
+                  alt="Troféu Oficial das Competições Internas do Grupo Executive"
+                  className="trophy-ambient relative z-10 h-56 sm:h-64 md:h-[290px] lg:h-[340px] xl:h-[360px] w-auto object-contain select-none drop-shadow-[0_22px_32px_rgba(0,0,0,0.8)]"
+                />
+              </Reveal>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== JOGOS DISPONÍVEIS (FULL-COLOR REAL PHOTO CARDS) ==================== */}
+      <section className="relative z-10 pt-8 pb-12 sm:pt-10 sm:pb-14 lg:pt-12">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Centered Section Divider */}
+          <Reveal>
+            <div className="mb-5 sm:mb-6 flex items-center justify-center gap-4">
+              <span className="h-px flex-1 max-w-[200px] bg-gradient-to-r from-transparent to-white/25" />
+              <div className="inline-flex items-center gap-2.5">
+                <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/20 bg-white/[0.05] text-neutral-200">
+                  <Trophy size={15} strokeWidth={2} />
+                </span>
+                <h2 className="text-sm sm:text-base font-bold tracking-wide text-white">
+                  Jogos Disponíveis
+                </h2>
+              </div>
+              <span className="h-px flex-1 max-w-[200px] bg-gradient-to-l from-transparent to-white/25" />
+            </div>
+          </Reveal>
+
+          {/* 4 Compact Full-Color Real Photo Cards (Zero Grayscale, Zero Dark Overlay) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            {games.map((game, idx) => {
+              const count = registrations.filter((r) => r.gameId === game.id).length;
+              return (
+                <Reveal key={game.id} delay={idx * 55}>
+                  <button
+                    type="button"
+                    onClick={() => onGoToRegister(game.id)}
+                    className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-white/15 bg-[#12141a] text-left shadow-[0_12px_32px_rgba(0,0,0,0.55)] transition-all duration-300 hover:-translate-y-1.5 hover:border-white/45 hover:shadow-[0_20px_44px_rgba(0,0,0,0.8)] focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                  >
+                    {/* Real Full-Color Photograph — Untouched */}
+                    <div className="aspect-[16/10] w-full overflow-hidden bg-[#181b22]">
+                      <img
+                        src={game.image}
+                        alt={game.name}
+                        className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
+                      />
+                    </div>
+
+                    {/* Clean Compact Dark Info Bar Below Photo */}
+                    <div className="flex items-center justify-between gap-2 px-4 py-3.5">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/[0.06] text-white transition-colors group-hover:bg-white group-hover:text-[#08090c]">
+                          <GameIcon gameId={game.id} size={17} />
                         </span>
                         <div className="min-w-0">
-                          <div className="truncate text-sm font-extrabold">
-                            {entry.rank}.º {entry.fullName}
-                          </div>
-                          <div
-                            className={`truncate text-xs ${
-                              idx === 0 ? 'text-neutral-300' : 'text-neutral-500'
-                            }`}
-                          >
-                            {entry.department}
-                          </div>
+                          <h3 className="truncate text-sm sm:text-[15px] font-bold text-white leading-tight">
+                            {game.name}
+                          </h3>
+                          <span className="block text-[11px] font-medium text-neutral-400">
+                            {game.badgeLabel} · {count}/{game.maxSlots}
+                          </span>
                         </div>
                       </div>
-                      <div className="text-right shrink-0">
-                        <div className="text-lg font-extrabold leading-none">{entry.points}</div>
-                        <div
-                          className={`text-[10px] font-bold uppercase ${
-                            idx === 0 ? 'text-neutral-300' : 'text-neutral-500'
-                          }`}
-                        >
-                          pts
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </Reveal>
-          </div>
-        </section>
-      )}
 
-      {/* CMS DYNAMIC SECTIONS FOR HOME */}
+                      <span
+                        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/[0.04] text-neutral-200 transition-all duration-200 group-hover:translate-x-0.5 group-hover:border-white group-hover:bg-white group-hover:text-[#08090c]"
+                        aria-hidden="true"
+                      >
+                        <ArrowRight size={14} strokeWidth={2.3} />
+                      </span>
+                    </div>
+                  </button>
+                </Reveal>
+              );
+            })}
+          </div>
+
+          {/* Small Quick-Access Pill Buttons Below the 4 Game Cards */}
+          <Reveal delay={110}>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5">
+              <button
+                type="button"
+                onClick={() => onNavigate('competicoes')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition-all hover:border-white/40 hover:bg-white/[0.1] hover:text-white"
+              >
+                <Trophy size={13} />
+                <span>Competições</span>
+              </button>
+              {user && (
+                <button
+                  type="button"
+                  onClick={() => onNavigate('classificacao')}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition-all hover:border-white/40 hover:bg-white/[0.1] hover:text-white"
+                >
+                  <Medal size={13} />
+                  <span>Classificação</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={() => onNavigate('calendario')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition-all hover:border-white/40 hover:bg-white/[0.1] hover:text-white"
+              >
+                <Calendar size={13} />
+                <span>Calendário</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('regulamento')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition-all hover:border-white/40 hover:bg-white/[0.1] hover:text-white"
+              >
+                <BookOpen size={13} />
+                <span>Regulamento</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('painel')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition-all hover:border-white/40 hover:bg-white/[0.1] hover:text-white"
+              >
+                <BarChart3 size={13} />
+                <span>Minhas Estatísticas</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('sobre')}
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-neutral-300 transition-all hover:border-white/40 hover:bg-white/[0.1] hover:text-white"
+              >
+                <Info size={13} />
+                <span>Sobre Nós</span>
+              </button>
+            </div>
+          </Reveal>
+        </div>
+      </section>
+
+      {/* CMS DYNAMIC SECTIONS FOR HOME (if created by Admin) */}
       <CustomSectionsRenderer
         sections={cms.customSections}
         page="inicio"
         onNavigate={onNavigate}
       />
-
-      {/* DARK EXECUTIVE CTA BANNER */}
-      <section className="pb-8 sm:pb-12 lg:pb-14">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <Reveal>
-            <div className="rounded-xl border border-neutral-800 bg-gradient-to-r from-[#111317] via-[#1b1f27] to-[#282d38] p-6 sm:p-8 shadow-md transition-shadow hover:shadow-lg">
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-5 lg:gap-8">
-                <div className="lg:col-span-5">
-                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
-                    {home.ctaTitleLine1}
-                    <br />
-                    {home.ctaTitleLine2}
-                  </h2>
-                </div>
-
-                <div className="lg:col-span-4 lg:border-l lg:border-white/15 lg:pl-6">
-                  <p className="max-w-[48ch] text-sm leading-relaxed text-neutral-300">
-                    {home.ctaDescription}
-                  </p>
-                </div>
-
-                <div className="lg:col-span-3 lg:flex lg:justify-end">
-                  <button
-                    type="button"
-                    onClick={() => onGoToRegister()}
-                    className="inline-flex w-full lg:w-auto items-center justify-center gap-2 rounded-lg bg-white px-5 py-3 text-sm font-bold text-[#111317] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-neutral-200 active:translate-y-0"
-                  >
-                    <Users size={17} strokeWidth={2.2} />
-                    <span>{home.ctaButtonLabel}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-    </>
+    </div>
   );
 };

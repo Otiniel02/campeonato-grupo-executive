@@ -7,6 +7,7 @@ import { HomePage } from './components/HomePage';
 import { ConfirmationModal, RulesModal } from './components/Modals';
 import { Navbar } from './components/Navbar';
 import { RankingsPage } from './components/RankingsPage';
+import { RegistrationModal } from './components/RegistrationModal';
 import { RegistrationSection } from './components/RegistrationSection';
 import { RulesPage } from './components/RulesPage';
 import { CalendarPage, CompetitionsPage } from './components/SecondaryPages';
@@ -42,7 +43,6 @@ const PATH_TO_TAB: Record<string, NavTab> = {
   '/inscricao': 'inscricao',
   '/entrar': 'entrar',
   '/registar': 'registar',
-  '/recuperar': 'entrar',
   '/painel': 'painel',
   '/admin': 'admin',
 };
@@ -71,6 +71,7 @@ export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>(getInitialTabFromUrl);
   const [postAuthRedirect, setPostAuthRedirect] = useState<NavTab | null>(null);
   const [selectedGame, setSelectedGame] = useState<GameId>('matraquilhos');
+  const [registrationModalOpen, setRegistrationModalOpen] = useState(false);
 
   const [user, setUser] = useState<User | null>(null);
   const [authReady, setAuthReady] = useState(false);
@@ -122,7 +123,6 @@ export function App() {
     };
   }, [refreshPublicData]);
 
-  // Browser back/forward sync
   useEffect(() => {
     const onPopState = () => {
       setActiveTab(getInitialTabFromUrl());
@@ -131,7 +131,6 @@ export function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Keep page title updated from CMS
   useEffect(() => {
     document.title = `${cms.brand.siteName} — ${cms.brand.tagline}`;
   }, [cms.brand.siteName, cms.brand.tagline]);
@@ -155,7 +154,6 @@ export function App() {
     [authReady, user]
   );
 
-  // Enforce guard after initial session hydration if URL was directly /painel, /classificacao or /admin
   useEffect(() => {
     if (!authReady) return;
     if ((activeTab === 'painel' || activeTab === 'admin' || activeTab === 'classificacao') && !user) {
@@ -165,9 +163,10 @@ export function App() {
     }
   }, [authReady, activeTab, user]);
 
+  // Opens the smooth gamified Registration Modal directly from any game card or CTA
   const handleGoToRegister = (gameId?: GameId) => {
     if (gameId) setSelectedGame(gameId);
-    navigate('inscricao');
+    setRegistrationModalOpen(true);
   };
 
   const handleAuthSuccess = (authenticatedUser: User) => {
@@ -198,10 +197,10 @@ export function App() {
 
   const handleSubmitRegistration = async (
     payload: Omit<Registration, 'id' | 'code' | 'createdAt'>
-  ) => {
+  ): Promise<Registration> => {
     const saved = await createRegistrationApi(payload);
     setRegistrations((prev) => [saved, ...prev]);
-    setConfirmedReg(saved);
+    return saved;
   };
 
   const handleDeleteRegistration = async (id: string) => {
@@ -213,7 +212,7 @@ export function App() {
   if (activeTab === 'admin') {
     if (!authReady) {
       return (
-        <div className="min-h-dvh flex items-center justify-center bg-[#eceef2] text-sm font-semibold text-neutral-600">
+        <div className="min-h-dvh flex items-center justify-center bg-[#07080a] text-sm font-semibold text-neutral-400">
           A validar permissões...
         </div>
       );
@@ -232,27 +231,27 @@ export function App() {
       );
     }
     return (
-      <div className="min-h-dvh flex items-center justify-center bg-[#eceef2] p-4">
-        <div className="max-w-md w-full rounded-2xl border border-neutral-200 bg-white p-8 text-center shadow-sm space-y-4">
-          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600">
+      <div className="min-h-dvh flex items-center justify-center bg-[#07080a] p-4 text-white">
+        <div className="max-w-md w-full rounded-2xl border border-white/15 bg-[#111318] p-8 text-center shadow-2xl space-y-4">
+          <span className="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-white/[0.06] text-white">
             <ShieldAlert size={24} />
           </span>
-          <h1 className="text-lg font-extrabold text-[#111317]">Acesso Restrito</h1>
-          <p className="text-sm text-neutral-600">
+          <h1 className="text-lg font-extrabold text-white">Acesso Restrito</h1>
+          <p className="text-sm text-neutral-400">
             Esta área é exclusiva a administradores da plataforma.
           </p>
           <div className="flex justify-center gap-2.5 pt-2">
             <button
               type="button"
               onClick={() => navigate('painel')}
-              className="rounded-lg bg-[#111317] px-4 py-2 text-xs font-bold text-white"
+              className="btn-metallic rounded-full px-4 py-2 text-xs font-extrabold text-[#08090c]"
             >
-              Ir para o Meu Painel
+              Minhas Estatísticas
             </button>
             <button
               type="button"
               onClick={() => navigate('inicio')}
-              className="rounded-lg border border-neutral-300 px-4 py-2 text-xs font-bold text-[#111317]"
+              className="rounded-full border border-white/20 px-4 py-2 text-xs font-bold text-white hover:border-white"
             >
               Página Inicial
             </button>
@@ -267,7 +266,7 @@ export function App() {
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
 
   return (
-    <div className="min-h-dvh flex flex-col overflow-x-hidden bg-[#eceef2] text-[#111317]">
+    <div className="min-h-dvh flex flex-col overflow-x-hidden bg-[#07080a] text-white">
       <Navbar
         activeTab={activeTab}
         cms={cms}
@@ -277,7 +276,7 @@ export function App() {
         onLogout={handleLogout}
       />
 
-      <main key={activeTab} className="page-enter flex-1">
+      <main key={activeTab} className="page-enter flex-1 flex flex-col">
         {activeTab === 'inicio' && (
           <HomePage
             cms={cms}
@@ -293,6 +292,7 @@ export function App() {
           <CompetitionsPage
             cms={cms}
             registrations={registrations}
+            user={user}
             onGoToRegister={handleGoToRegister}
             onNavigate={navigate}
           />
@@ -305,6 +305,7 @@ export function App() {
         {activeTab === 'regulamento' && (
           <RulesPage
             cms={cms}
+            user={user}
             onGoToRegister={() => handleGoToRegister()}
             onGoToCalendar={() => navigate('calendario')}
             onNavigate={navigate}
@@ -314,6 +315,7 @@ export function App() {
         {activeTab === 'calendario' && (
           <CalendarPage
             cms={cms}
+            user={user}
             onGoToRegister={handleGoToRegister}
             onNavigate={navigate}
           />
@@ -333,15 +335,11 @@ export function App() {
         {activeTab === 'inscricao' && (
           <RegistrationSection
             cms={cms}
-            publicSettings={publicSettings}
             currentUser={user}
-            selectedGame={selectedGame}
-            onSelectGame={setSelectedGame}
             registrations={registrations}
             loadingRegistrations={loadingRegistrations}
-            onSubmitRegistration={handleSubmitRegistration}
+            onOpenRegistrationModal={handleGoToRegister}
             onDeleteRegistration={handleDeleteRegistration}
-            onOpenRulesModal={() => setRulesModalOpen(true)}
             onNavigate={navigate}
           />
         )}
@@ -364,73 +362,92 @@ export function App() {
             onUserUpdated={(updated) => setUser(updated)}
             onLogout={handleLogout}
             onNavigate={navigate}
+            onGoToRegister={handleGoToRegister}
             onRegistrationsChanged={() => refreshPublicData(true)}
           />
         )}
       </main>
 
-      <footer className="mt-auto border-t border-neutral-800 bg-[#0f1115] text-neutral-300">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-white/10 py-6">
-            <ExecutiveLogo
-              inverted
-              logoUrl={cms.brand.logoUrl}
-              alt={cms.brand.siteName}
-              className="h-6 sm:h-7"
-            />
+      {/* Dark consistent footer on secondary pages ONLY (never on Home Page) */}
+      {activeTab !== 'inicio' && (
+        <footer className="mt-auto border-t border-white/10 bg-[#07080a] text-neutral-400">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-white/10 py-5">
+              <ExecutiveLogo
+                inverted
+                logoUrl={cms.brand.logoUrl}
+                alt={cms.brand.siteName}
+                className="h-6 sm:h-7"
+              />
 
-            <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-neutral-400">
-              {footerNavItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => navigate(item.target)}
-                  className="transition-colors hover:text-white"
+              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-neutral-400">
+                {footerNavItems.map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => navigate(item.target)}
+                    className="font-medium transition-colors hover:text-white"
+                  >
+                    {item.label}
+                  </button>
+                ))}
+              </div>
+
+              <div
+                className="flex items-center gap-2"
+                aria-label={`Redes sociais ${cms.brand.siteName}`}
+              >
+                <a
+                  href={cms.brand.socialLinks.linkedin}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="LinkedIn"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white hover:bg-white hover:text-[#08090c]"
                 >
-                  {item.label}
-                </button>
-              ))}
+                  <Linkedin size={15} />
+                </a>
+                <a
+                  href={cms.brand.socialLinks.instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Instagram"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white hover:bg-white hover:text-[#08090c]"
+                >
+                  <Instagram size={15} />
+                </a>
+                <a
+                  href={cms.brand.socialLinks.youtube}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="YouTube"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white hover:bg-white hover:text-[#08090c]"
+                >
+                  <Youtube size={15} />
+                </a>
+              </div>
             </div>
 
-            <div
-              className="flex items-center gap-2.5"
-              aria-label={`Redes sociais ${cms.brand.siteName}`}
-            >
-              <a
-                href={cms.brand.socialLinks.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="LinkedIn"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-[#111317]"
-              >
-                <Linkedin size={16} />
-              </a>
-              <a
-                href={cms.brand.socialLinks.instagram}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Instagram"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-[#111317]"
-              >
-                <Instagram size={16} />
-              </a>
-              <a
-                href={cms.brand.socialLinks.youtube}
-                target="_blank"
-                rel="noreferrer"
-                aria-label="YouTube"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-white/20 text-neutral-200 transition-colors hover:border-white hover:bg-white hover:text-[#111317]"
-              >
-                <Youtube size={16} />
-              </a>
+            <div className="py-3.5 text-center text-xs text-neutral-500">
+              {cms.brand.footerCopyright}
             </div>
           </div>
+        </footer>
+      )}
 
-          <div className="py-4 text-center text-xs text-neutral-500">
-            {cms.brand.footerCopyright}
-          </div>
-        </div>
-      </footer>
+      {/* Smooth Gamified Registration Modal */}
+      <RegistrationModal
+        isOpen={registrationModalOpen}
+        selectedGame={selectedGame}
+        onSelectGame={setSelectedGame}
+        cms={cms}
+        publicSettings={publicSettings}
+        currentUser={user}
+        registrations={registrations}
+        onSubmitRegistration={handleSubmitRegistration}
+        onClose={() => setRegistrationModalOpen(false)}
+        onOpenRulesModal={() => setRulesModalOpen(true)}
+        onNavigate={navigate}
+      />
 
       <ConfirmationModal
         registration={confirmedReg}
@@ -443,7 +460,10 @@ export function App() {
         isOpen={rulesModalOpen}
         rulesSections={cms.rulesSections}
         onClose={() => setRulesModalOpen(false)}
-        onOpenFullRules={() => navigate('regulamento')}
+        onOpenFullRules={() => {
+          setRegistrationModalOpen(false);
+          navigate('regulamento');
+        }}
       />
     </div>
   );

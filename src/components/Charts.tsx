@@ -10,12 +10,21 @@ interface ProgressionPoint {
   subtitle?: string;
 }
 
-export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ data }) => {
+export const ProgressionLineChart: React.FC<{
+  data: ProgressionPoint[];
+  dark?: boolean;
+}> = ({ data, dark = false }) => {
   const [hovered, setHovered] = useState<number | null>(null);
 
   if (!data || data.length === 0) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-xl border border-dashed border-neutral-200 bg-[#f7f8fa] text-xs font-semibold text-neutral-500">
+      <div
+        className={`flex h-48 items-center justify-center rounded-xl border border-dashed text-xs font-semibold ${
+          dark
+            ? 'border-white/15 bg-white/[0.03] text-neutral-400'
+            : 'border-neutral-200 bg-[#f7f8fa] text-neutral-500'
+        }`}
+      >
         Ainda não existem resultados registados para apresentar evolução.
       </div>
     );
@@ -45,6 +54,8 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
 
   const gridLines = [0, 0.5, 1];
   const activePoint = hovered !== null ? coords[hovered] : null;
+  const gradId = dark ? 'execAreaGradDark' : 'execAreaGradLight';
+  const strokeMain = dark ? '#ffffff' : '#111317';
 
   return (
     <div className="relative w-full">
@@ -55,9 +66,9 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
         aria-label="Gráfico de evolução de pontos"
       >
         <defs>
-          <linearGradient id="execAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#111317" stopOpacity="0.18" />
-            <stop offset="100%" stopColor="#111317" stopOpacity="0.01" />
+          <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={strokeMain} stopOpacity={dark ? '0.22' : '0.18'} />
+            <stop offset="100%" stopColor={strokeMain} stopOpacity="0.01" />
           </linearGradient>
         </defs>
 
@@ -71,14 +82,14 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
                 y1={y}
                 x2={width - padX}
                 y2={y}
-                stroke="#e5e7eb"
+                stroke={dark ? 'rgba(255,255,255,0.1)' : '#e5e7eb'}
                 strokeDasharray="3 3"
               />
               <text
                 x={padX - 8}
                 y={y + 4}
                 textAnchor="end"
-                className="fill-neutral-400 text-[10px] font-semibold"
+                className={`${dark ? 'fill-neutral-400' : 'fill-neutral-400'} text-[10px] font-semibold`}
               >
                 {val}
               </text>
@@ -86,12 +97,12 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
           );
         })}
 
-        {areaPath && <path d={areaPath} fill="url(#execAreaGrad)" />}
+        {areaPath && <path d={areaPath} fill={`url(#${gradId})`} />}
         {coords.length > 1 && (
           <path
             d={linePath}
             fill="none"
-            stroke="#111317"
+            stroke={strokeMain}
             strokeWidth="2.5"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -100,8 +111,13 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
 
         {coords.map((c, idx) => {
           const isActive = hovered === idx;
-          const dotFill =
-            c.outcome === 'vitoria'
+          const dotFill = dark
+            ? c.outcome === 'vitoria'
+              ? '#ffffff'
+              : c.outcome === 'empate'
+                ? '#9ca3af'
+                : '#525866'
+            : c.outcome === 'vitoria'
               ? '#111317'
               : c.outcome === 'empate'
                 ? '#6b7280'
@@ -119,7 +135,7 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
                 cy={c.y}
                 r={isActive ? 6 : 4.2}
                 fill={dotFill}
-                stroke="#ffffff"
+                stroke={dark ? '#111318' : '#ffffff'}
                 strokeWidth="2"
                 className="transition-all"
               />
@@ -127,7 +143,7 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
                 x={c.x}
                 y={height - 4}
                 textAnchor="middle"
-                className="fill-neutral-500 text-[10px] font-semibold"
+                className={`${dark ? 'fill-neutral-400' : 'fill-neutral-500'} text-[10px] font-semibold`}
               >
                 {c.label}
               </text>
@@ -137,9 +153,15 @@ export const ProgressionLineChart: React.FC<{ data: ProgressionPoint[] }> = ({ d
       </svg>
 
       {activePoint && (
-        <div className="pointer-events-none absolute right-2 top-2 rounded-lg border border-neutral-200 bg-[#111317] px-3 py-1.5 text-xs text-white shadow-md">
+        <div
+          className={`pointer-events-none absolute right-2 top-2 rounded-lg border px-3 py-1.5 text-xs shadow-md ${
+            dark
+              ? 'border-white/20 bg-white text-[#08090c]'
+              : 'border-neutral-200 bg-[#111317] text-white'
+          }`}
+        >
           <div className="font-bold">{activePoint.cumulativePoints} pts acumulados</div>
-          <div className="text-[11px] text-neutral-300">
+          <div className={`text-[11px] ${dark ? 'text-neutral-600' : 'text-neutral-300'}`}>
             {activePoint.label} · +{activePoint.points} pts (
             {activePoint.outcome === 'vitoria'
               ? 'Vitória'
@@ -159,7 +181,8 @@ export const OutcomeDonutChart: React.FC<{
   wins: number;
   draws: number;
   losses: number;
-}> = ({ wins, draws, losses }) => {
+  dark?: boolean;
+}> = ({ wins, draws, losses, dark = false }) => {
   const total = wins + draws + losses;
   const radius = 44;
   const circumference = 2 * Math.PI * radius;
@@ -171,14 +194,20 @@ export const OutcomeDonutChart: React.FC<{
   const winLen = winFrac * circumference;
   const drawLen = drawFrac * circumference;
   const lossLen = lossFrac * circumference;
-
   const winPct = total > 0 ? Math.round(winFrac * 100) : 0;
 
   return (
     <div className="flex flex-col sm:flex-row items-center justify-center gap-6 py-2">
       <div className="relative h-32 w-32 shrink-0">
         <svg viewBox="0 0 112 112" className="h-full w-full -rotate-90">
-          <circle cx="56" cy="56" r={radius} fill="none" stroke="#eceef2" strokeWidth="12" />
+          <circle
+            cx="56"
+            cy="56"
+            r={radius}
+            fill="none"
+            stroke={dark ? 'rgba(255,255,255,0.1)' : '#eceef2'}
+            strokeWidth="12"
+          />
           {total > 0 && (
             <>
               <circle
@@ -186,7 +215,7 @@ export const OutcomeDonutChart: React.FC<{
                 cy="56"
                 r={radius}
                 fill="none"
-                stroke="#111317"
+                stroke={dark ? '#ffffff' : '#111317'}
                 strokeWidth="12"
                 strokeDasharray={`${winLen} ${circumference}`}
                 strokeDashoffset="0"
@@ -196,7 +225,7 @@ export const OutcomeDonutChart: React.FC<{
                 cy="56"
                 r={radius}
                 fill="none"
-                stroke="#6b7280"
+                stroke={dark ? '#9ca3af' : '#6b7280'}
                 strokeWidth="12"
                 strokeDasharray={`${drawLen} ${circumference}`}
                 strokeDashoffset={-winLen}
@@ -206,7 +235,7 @@ export const OutcomeDonutChart: React.FC<{
                 cy="56"
                 r={radius}
                 fill="none"
-                stroke="#cbd2dc"
+                stroke={dark ? '#3f4552' : '#cbd2dc'}
                 strokeWidth="12"
                 strokeDasharray={`${lossLen} ${circumference}`}
                 strokeDashoffset={-(winLen + drawLen)}
@@ -215,8 +244,10 @@ export const OutcomeDonutChart: React.FC<{
           )}
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <span className="text-xl font-extrabold text-[#111317]">{winPct}%</span>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-500">
+          <span className={`text-xl font-extrabold ${dark ? 'text-white' : 'text-[#111317]'}`}>
+            {winPct}%
+          </span>
+          <span className="text-[10px] font-bold uppercase tracking-wider text-neutral-400">
             Vitórias
           </span>
         </div>
@@ -224,25 +255,45 @@ export const OutcomeDonutChart: React.FC<{
 
       <div className="space-y-2.5 text-xs sm:text-sm min-w-[140px]">
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 font-semibold text-neutral-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#111317]" />
+          <span
+            className={`inline-flex items-center gap-2 font-semibold ${
+              dark ? 'text-neutral-200' : 'text-neutral-700'
+            }`}
+          >
+            <span className={`h-2.5 w-2.5 rounded-full ${dark ? 'bg-white' : 'bg-[#111317]'}`} />
             Vitórias
           </span>
-          <strong className="font-extrabold text-[#111317]">{wins}</strong>
+          <strong className={`font-extrabold ${dark ? 'text-white' : 'text-[#111317]'}`}>
+            {wins}
+          </strong>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 font-semibold text-neutral-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#6b7280]" />
+          <span
+            className={`inline-flex items-center gap-2 font-semibold ${
+              dark ? 'text-neutral-300' : 'text-neutral-700'
+            }`}
+          >
+            <span className="h-2.5 w-2.5 rounded-full bg-neutral-400" />
             Empates
           </span>
-          <strong className="font-extrabold text-[#111317]">{draws}</strong>
+          <strong className={`font-extrabold ${dark ? 'text-white' : 'text-[#111317]'}`}>
+            {draws}
+          </strong>
         </div>
         <div className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-2 font-semibold text-neutral-700">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#cbd2dc]" />
+          <span
+            className={`inline-flex items-center gap-2 font-semibold ${
+              dark ? 'text-neutral-400' : 'text-neutral-700'
+            }`}
+          >
+            <span
+              className={`h-2.5 w-2.5 rounded-full ${dark ? 'bg-[#3f4552]' : 'bg-[#cbd2dc]'}`}
+            />
             Derrotas
           </span>
-          <strong className="font-extrabold text-[#111317]">{losses}</strong>
+          <strong className={`font-extrabold ${dark ? 'text-white' : 'text-[#111317]'}`}>
+            {losses}
+          </strong>
         </div>
       </div>
     </div>
@@ -252,7 +303,8 @@ export const OutcomeDonutChart: React.FC<{
 /* ==================== HORIZONTAL BAR CHART ==================== */
 export const HorizontalBarChart: React.FC<{
   items: { label: string; value: number; max?: number; hint?: string }[];
-}> = ({ items }) => {
+  dark?: boolean;
+}> = ({ items, dark = false }) => {
   const maxVal = Math.max(1, ...items.map((i) => i.max ?? i.value));
   return (
     <div className="space-y-3">
@@ -261,15 +313,29 @@ export const HorizontalBarChart: React.FC<{
         return (
           <div key={item.label}>
             <div className="mb-1 flex items-center justify-between gap-2 text-xs">
-              <span className="font-bold text-[#111317] truncate">{item.label}</span>
-              <span className="shrink-0 font-semibold text-neutral-500">
-                <strong className="text-[#111317]">{item.value}</strong>
+              <span className={`font-bold truncate ${dark ? 'text-white' : 'text-[#111317]'}`}>
+                {item.label}
+              </span>
+              <span
+                className={`shrink-0 font-semibold ${
+                  dark ? 'text-neutral-400' : 'text-neutral-500'
+                }`}
+              >
+                <strong className={dark ? 'text-white' : 'text-[#111317]'}>{item.value}</strong>
                 {item.hint ? ` · ${item.hint}` : ''}
               </span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-[#eceef2]">
+            <div
+              className={`h-2 w-full overflow-hidden rounded-full ${
+                dark ? 'bg-white/10' : 'bg-[#eceef2]'
+              }`}
+            >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-[#111317] to-[#4b5260] transition-all duration-500"
+                className={`h-full rounded-full transition-all duration-500 ${
+                  dark
+                    ? 'bg-gradient-to-r from-neutral-300 to-white'
+                    : 'bg-gradient-to-r from-[#111317] to-[#4b5260]'
+                }`}
                 style={{ width: `${Math.max(item.value > 0 ? 6 : 0, pct)}%` }}
               />
             </div>
@@ -281,16 +347,24 @@ export const HorizontalBarChart: React.FC<{
 };
 
 /* ==================== RECENT FORM BADGES ==================== */
-export const FormBadges: React.FC<{ form: MatchOutcome[] }> = ({ form }) => {
+export const FormBadges: React.FC<{ form: MatchOutcome[]; dark?: boolean }> = ({
+  form,
+  dark = true,
+}) => {
   if (!form || form.length === 0) {
-    return <span className="text-xs text-neutral-400">—</span>;
+    return <span className="text-xs text-neutral-500">—</span>;
   }
   return (
     <div className="inline-flex items-center gap-1">
       {form.map((o, idx) => {
         const letter = o === 'vitoria' ? 'V' : o === 'empate' ? 'E' : 'D';
-        const style =
-          o === 'vitoria'
+        const style = dark
+          ? o === 'vitoria'
+            ? 'bg-white text-[#08090c]'
+            : o === 'empate'
+              ? 'bg-neutral-500 text-white'
+              : 'bg-white/10 text-neutral-400'
+          : o === 'vitoria'
             ? 'bg-[#111317] text-white'
             : o === 'empate'
               ? 'bg-neutral-400 text-white'

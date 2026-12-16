@@ -21,16 +21,16 @@ export const CustomSectionsRenderer: React.FC<CustomSectionsRendererProps> = ({
   if (active.length === 0) return null;
 
   return (
-    <section className="py-6 sm:py-8">
+    <section className="relative z-10 py-6 sm:py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5">
         {active.map((sec, idx) => (
           <Reveal key={sec.id} delay={idx * 60}>
-            <div className="overflow-hidden rounded-xl border border-neutral-200/90 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-white/12 bg-[#111318] text-white">
               <div
                 className={`grid grid-cols-1 ${sec.imageUrl ? 'lg:grid-cols-12' : ''} items-center`}
               >
                 {sec.imageUrl && (
-                  <div className="lg:col-span-5 h-56 lg:h-full bg-[#14171c]">
+                  <div className="lg:col-span-5 h-56 lg:h-full bg-[#181b22]">
                     <img
                       src={sec.imageUrl}
                       alt={sec.title}
@@ -40,16 +40,16 @@ export const CustomSectionsRenderer: React.FC<CustomSectionsRendererProps> = ({
                 )}
                 <div className={`${sec.imageUrl ? 'lg:col-span-7' : ''} p-6 sm:p-8`}>
                   {sec.subtitle && (
-                    <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-500">
-                      <span className="inline-block h-0.5 w-5 rounded-full bg-[#111317]" />
+                    <div className="mb-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-400">
+                      <span className="inline-block h-0.5 w-5 rounded-full bg-white" />
                       <span>{sec.subtitle}</span>
                     </div>
                   )}
-                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-[#111317]">
+                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                     {sec.title}
                   </h2>
                   {sec.content && (
-                    <p className="mt-2.5 max-w-[65ch] text-sm sm:text-base leading-relaxed text-neutral-600 whitespace-pre-line">
+                    <p className="mt-2.5 max-w-[65ch] text-sm sm:text-base leading-relaxed text-neutral-300 whitespace-pre-line">
                       {sec.content}
                     </p>
                   )}
@@ -58,7 +58,7 @@ export const CustomSectionsRenderer: React.FC<CustomSectionsRendererProps> = ({
                       <button
                         type="button"
                         onClick={() => onNavigate(sec.ctaTarget!)}
-                        className="inline-flex items-center gap-2 rounded-lg bg-[#111317] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-[#242830]"
+                        className="btn-metallic inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold text-[#08090c]"
                       >
                         <span>{sec.ctaLabel}</span>
                         <ArrowRight size={15} />

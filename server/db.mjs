@@ -433,11 +433,23 @@ export async function getCmsConfig() {
   if (!row) return DEFAULT_CMS;
   try {
     const parsed = JSON.parse(row.value_json);
+    const home = { ...DEFAULT_CMS.home, ...(parsed.home || {}) };
+    if (
+      home.heroTitleLine1 === 'Campeonatos Internos' &&
+      home.heroPrimaryCta === 'Inscrever-me Agora'
+    ) {
+      home.heroTitleLine1 = DEFAULT_CMS.home.heroTitleLine1;
+      home.heroTitlePrefix = DEFAULT_CMS.home.heroTitlePrefix;
+      home.heroTitleHighlight = DEFAULT_CMS.home.heroTitleHighlight;
+      home.heroSubtitle = DEFAULT_CMS.home.heroSubtitle;
+      home.heroPrimaryCta = DEFAULT_CMS.home.heroPrimaryCta;
+      home.modalitiesHeading = DEFAULT_CMS.home.modalitiesHeading;
+    }
     return {
       ...DEFAULT_CMS,
       ...parsed,
       brand: { ...DEFAULT_CMS.brand, ...(parsed.brand || {}) },
-      home: { ...DEFAULT_CMS.home, ...(parsed.home || {}) },
+      home,
       pages: { ...DEFAULT_CMS.pages, ...(parsed.pages || {}) },
     };
   } catch {

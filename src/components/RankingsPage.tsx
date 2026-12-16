@@ -5,6 +5,7 @@ import { fetchRankingsApi } from '../services/api';
 import { CmsConfig, GameId, NavTab, RankingEntry, User } from '../types';
 import { FormBadges } from './Charts';
 import { CustomSectionsRenderer } from './CustomSectionsRenderer';
+import { QuickNavBar } from './QuickNavBar';
 import { Reveal } from './Reveal';
 
 interface RankingsPageProps {
@@ -40,22 +41,18 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
   const filtered = rankings.filter((r) => {
     const q = query.trim().toLowerCase();
     if (!q) return true;
-    return (
-      r.fullName.toLowerCase().includes(q) || r.department.toLowerCase().includes(q)
-    );
+    return r.fullName.toLowerCase().includes(q) || r.department.toLowerCase().includes(q);
   });
 
   const top3 = rankings.slice(0, 3);
 
   return (
-    <>
-      <section className="relative overflow-hidden bg-gradient-to-br from-[#0f1115] via-[#1c2028] to-[#343a46] pt-8 pb-14 sm:pt-10 sm:pb-16 text-white">
-        <div
-          className="pointer-events-none absolute -top-10 right-[8%] h-[150%] w-52 -skew-x-[28deg] bg-gradient-to-b from-white/10 to-transparent"
-          aria-hidden="true"
-        />
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-2.5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-neutral-300">
+    <div className="relative overflow-hidden bg-[#07080a] text-white">
+      <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
+
+      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="mb-2.5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-neutral-400">
             <span className="inline-block h-0.5 w-6 rounded-full bg-white" />
             <span>{cms.pages.classificacao.badge}</span>
           </div>
@@ -68,9 +65,8 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
         </div>
       </section>
 
-      <section className="relative z-10 -mt-7 pb-10 sm:pb-14">
+      <section className="relative z-10 py-8 sm:py-10">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
-          {/* Podium Top 3 */}
           {top3.length > 0 && (
             <Reveal>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -79,28 +75,24 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                   return (
                     <div
                       key={entry.userId}
-                      className={`rounded-xl border p-5 shadow-sm transition-all ${
+                      className={`rounded-2xl border p-5 transition-all ${
                         isFirst
-                          ? 'border-[#111317] bg-[#111317] text-white'
-                          : 'border-neutral-200/90 bg-white text-[#111317]'
+                          ? 'border-white/35 bg-white/[0.09] text-white shadow-[0_14px_38px_rgba(0,0,0,0.55)]'
+                          : 'border-white/12 bg-[#111318] text-white'
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span
                           className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs font-extrabold ${
                             isFirst
-                              ? 'bg-white/15 text-white'
-                              : 'bg-[#eceef2] text-[#111317]'
+                              ? 'bg-white text-[#08090c]'
+                              : 'border border-white/15 bg-white/[0.06] text-neutral-200'
                           }`}
                         >
                           {isFirst ? <Trophy size={13} /> : <Medal size={13} />}
                           <span>{entry.rank}.º Lugar</span>
                         </span>
-                        <span
-                          className={`text-xs font-bold ${
-                            isFirst ? 'text-neutral-300' : 'text-neutral-500'
-                          }`}
-                        >
+                        <span className="text-xs font-bold text-neutral-400">
                           {entry.winRate}% vitórias
                         </span>
                       </div>
@@ -116,8 +108,8 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                           <span
                             className={`inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-sm font-extrabold ${
                               isFirst
-                                ? 'bg-white text-[#111317]'
-                                : 'bg-[#111317] text-white'
+                                ? 'bg-white text-[#08090c]'
+                                : 'bg-white/15 text-white'
                             }`}
                           >
                             {getInitials(entry.fullName)}
@@ -125,37 +117,21 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                         )}
                         <div className="min-w-0">
                           <div className="truncate text-base font-extrabold">{entry.fullName}</div>
-                          <div
-                            className={`truncate text-xs ${
-                              isFirst ? 'text-neutral-300' : 'text-neutral-500'
-                            }`}
-                          >
-                            {entry.department}
-                          </div>
+                          <div className="truncate text-xs text-neutral-400">{entry.department}</div>
                         </div>
                       </div>
 
-                      <div
-                        className={`mt-4 flex items-end justify-between border-t pt-3 ${
-                          isFirst ? 'border-white/15' : 'border-neutral-200'
-                        }`}
-                      >
+                      <div className="mt-4 flex items-end justify-between border-t border-white/10 pt-3">
                         <div>
-                          <span
-                            className={`block text-[11px] font-semibold ${
-                              isFirst ? 'text-neutral-300' : 'text-neutral-500'
-                            }`}
-                          >
+                          <span className="block text-[11px] font-semibold text-neutral-400">
                             Pontuação
                           </span>
-                          <strong className="text-2xl font-extrabold leading-none">
-                            {entry.points} <span className="text-xs font-semibold">pts</span>
+                          <strong className="text-2xl font-extrabold leading-none text-white">
+                            {entry.points} <span className="text-xs font-semibold text-neutral-400">pts</span>
                           </strong>
                         </div>
-                        <div className="text-right text-xs font-semibold">
-                          <span className={isFirst ? 'text-neutral-300' : 'text-neutral-500'}>
-                            {entry.wins}V · {entry.draws}E · {entry.losses}D
-                          </span>
+                        <div className="text-right text-xs font-semibold text-neutral-400">
+                          {entry.wins}V · {entry.draws}E · {entry.losses}D
                         </div>
                       </div>
                     </div>
@@ -165,9 +141,8 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
             </Reveal>
           )}
 
-          {/* Standings Table */}
           <Reveal delay={60}>
-            <div className="rounded-xl border border-neutral-200/90 bg-white p-5 sm:p-6 shadow-sm">
+            <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
               <div className="mb-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div className="flex flex-wrap gap-2">
                   {[
@@ -178,10 +153,10 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedGame(item.id)}
-                      className={`rounded-lg border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
+                      className={`rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
                         selectedGame === item.id
-                          ? 'border-[#111317] bg-[#111317] text-white'
-                          : 'border-neutral-300 bg-white text-neutral-600 hover:border-[#111317] hover:text-[#111317]'
+                          ? 'border-white bg-white text-[#08090c]'
+                          : 'border-white/15 bg-white/[0.04] text-neutral-300 hover:border-white/40 hover:text-white'
                       }`}
                     >
                       {item.label}
@@ -199,17 +174,17 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}
                     placeholder="Pesquisar participante..."
-                    className="h-10 w-full rounded-lg border border-neutral-300 bg-neutral-50 pl-9 pr-3 text-sm text-[#111317] outline-none focus:border-[#111317] focus:bg-white"
+                    className="h-10 w-full rounded-full border border-white/15 bg-white/[0.05] pl-9 pr-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-white/50"
                   />
                 </div>
               </div>
 
               {loading ? (
-                <div className="py-12 text-center text-sm font-semibold text-neutral-500">
+                <div className="py-12 text-center text-sm font-semibold text-neutral-400">
                   A actualizar classificações...
                 </div>
               ) : filtered.length === 0 ? (
-                <div className="rounded-xl border border-dashed border-neutral-200 bg-[#f7f8fa] py-10 text-center text-sm text-neutral-500">
+                <div className="rounded-xl border border-dashed border-white/15 bg-white/[0.03] py-10 text-center text-sm text-neutral-400">
                   Nenhum participante encontrado para o filtro actual.
                 </div>
               ) : (
@@ -217,7 +192,7 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                   <div className="inline-block min-w-full align-middle px-5 sm:px-0">
                     <table className="min-w-[680px] w-full border-collapse text-left text-sm">
                       <thead>
-                        <tr className="border-b border-neutral-200 text-[11px] font-bold uppercase tracking-wider text-neutral-500">
+                        <tr className="border-b border-white/10 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                           <th className="py-2.5 pr-3">Pos.</th>
                           <th className="py-2.5 px-3">Participante</th>
                           <th className="py-2.5 px-3">Departamento</th>
@@ -228,24 +203,24 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                           <th className="py-2.5 pl-3 text-right">Pontos</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-neutral-100">
+                      <tbody className="divide-y divide-white/8">
                         {filtered.map((row) => {
                           const isMe = currentUser && currentUser.id === row.userId;
                           return (
                             <tr
                               key={row.userId}
                               className={`transition-colors ${
-                                isMe ? 'bg-[#f4f5f8] font-semibold' : 'hover:bg-neutral-50'
+                                isMe ? 'bg-white/[0.08]' : 'hover:bg-white/[0.03]'
                               }`}
                             >
                               <td className="py-3 pr-3 whitespace-nowrap">
                                 <span
                                   className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-extrabold ${
                                     row.rank === 1
-                                      ? 'bg-[#111317] text-white'
+                                      ? 'bg-white text-[#08090c]'
                                       : row.rank <= 3
-                                        ? 'bg-[#eceef2] text-[#111317]'
-                                        : 'text-neutral-600'
+                                        ? 'border border-white/20 bg-white/10 text-white'
+                                        : 'text-neutral-400'
                                   }`}
                                 >
                                   {row.rank}
@@ -260,44 +235,44 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                                       className="h-8 w-8 rounded-full object-cover"
                                     />
                                   ) : (
-                                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#eceef2] text-[11px] font-extrabold text-[#111317]">
+                                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-[11px] font-extrabold text-white">
                                       {getInitials(row.fullName)}
                                     </span>
                                   )}
                                   <div>
-                                    <div className="font-bold text-[#111317] flex items-center gap-1.5">
+                                    <div className="font-bold text-white flex items-center gap-1.5">
                                       <span>{row.fullName}</span>
                                       {isMe && (
-                                        <span className="rounded bg-[#111317] px-1.5 py-0.5 text-[10px] font-bold text-white">
+                                        <span className="rounded bg-white px-1.5 py-0.5 text-[10px] font-extrabold text-[#08090c]">
                                           Tu
                                         </span>
                                       )}
                                     </div>
-                                    <div className="text-[11px] text-neutral-500">
+                                    <div className="text-[11px] text-neutral-400">
                                       Destaque: {getGameName(row.bestGame, cms.games)}
                                     </div>
                                   </div>
                                 </div>
                               </td>
-                              <td className="py-3 px-3 whitespace-nowrap text-neutral-600">
+                              <td className="py-3 px-3 whitespace-nowrap text-neutral-300">
                                 {row.department}
                               </td>
-                              <td className="py-3 px-3 text-center font-bold text-[#111317]">
+                              <td className="py-3 px-3 text-center font-bold text-white">
                                 {row.played}
                               </td>
-                              <td className="py-3 px-3 text-center whitespace-nowrap text-xs font-semibold text-neutral-600">
-                                <span className="text-[#111317] font-bold">{row.wins}</span> /{' '}
+                              <td className="py-3 px-3 text-center whitespace-nowrap text-xs font-semibold text-neutral-400">
+                                <span className="text-white font-bold">{row.wins}</span> /{' '}
                                 {row.draws} / {row.losses}
                               </td>
                               <td className="py-3 px-3 whitespace-nowrap">
                                 <div className="flex items-center gap-2">
-                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-[#eceef2]">
+                                  <div className="h-1.5 w-16 overflow-hidden rounded-full bg-white/12">
                                     <div
-                                      className="h-full rounded-full bg-[#111317]"
+                                      className="h-full rounded-full bg-white"
                                       style={{ width: `${row.winRate}%` }}
                                     />
                                   </div>
-                                  <span className="text-xs font-bold text-[#111317]">
+                                  <span className="text-xs font-bold text-white">
                                     {row.winRate}%
                                   </span>
                                 </div>
@@ -306,17 +281,9 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                                 <FormBadges form={row.recentForm} />
                               </td>
                               <td className="py-3 pl-3 text-right whitespace-nowrap">
-                                <span className="text-base font-extrabold text-[#111317]">
+                                <span className="text-base font-extrabold text-white">
                                   {row.points}
                                 </span>
-                                {row.bonusPoints !== 0 && (
-                                  <span
-                                    title={row.bonusReason || 'Ajuste oficial'}
-                                    className="ml-1 text-[10px] font-bold text-neutral-500"
-                                  >
-                                    ({row.bonusPoints > 0 ? `+${row.bonusPoints}` : row.bonusPoints})
-                                  </span>
-                                )}
                               </td>
                             </tr>
                           );
@@ -327,32 +294,24 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
                 </div>
               )}
 
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4 text-xs text-neutral-500">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-xs text-neutral-400">
                 <div className="inline-flex items-center gap-2">
-                  <TrendingUp size={15} className="text-[#111317]" />
+                  <TrendingUp size={15} className="text-white" />
                   <span>Classificação calculada automaticamente a partir dos resultados oficiais.</span>
                 </div>
-                {currentUser ? (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('painel')}
-                    className="inline-flex items-center gap-1.5 font-bold text-[#111317] hover:underline"
-                  >
-                    <Award size={14} />
-                    <span>Ver o meu painel individual</span>
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => onNavigate('entrar')}
-                    className="font-bold text-[#111317] hover:underline"
-                  >
-                    Iniciar sessão para ver estatísticas pessoais
-                  </button>
-                )}
+                <button
+                  type="button"
+                  onClick={() => onNavigate('painel')}
+                  className="inline-flex items-center gap-1.5 font-bold text-white hover:underline"
+                >
+                  <Award size={14} />
+                  <span>Ver o meu painel individual</span>
+                </button>
               </div>
             </div>
           </Reveal>
+
+          <QuickNavBar activeTab="classificacao" user={currentUser} onNavigate={onNavigate} />
         </div>
       </section>
 
@@ -361,6 +320,6 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
         page="classificacao"
         onNavigate={onNavigate}
       />
-    </>
+    </div>
   );
 };
