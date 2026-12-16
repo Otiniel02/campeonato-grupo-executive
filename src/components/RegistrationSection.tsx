@@ -52,37 +52,34 @@ export const RegistrationSection: React.FC<RegistrationSectionProps> = ({
   );
 
   return (
-    <div className="relative overflow-hidden bg-[#07080a] text-white">
+    <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
       <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <section className="relative z-10 border-b border-white/10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <div>
-            <div className="mb-2.5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-neutral-400">
-              <span className="inline-block h-0.5 w-6 rounded-full bg-white" />
+            <div className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="inline-block h-0.5 w-5 rounded-full bg-white" />
               <span>{cms.pages.inscricao.badge}</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
               Inscrições Confirmadas
             </h1>
-            <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-neutral-300">
-              {cms.pages.inscricao.subtitle}
-            </p>
           </div>
 
           <button
             type="button"
             onClick={() => onOpenRegistrationModal()}
-            className="btn-metallic inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-extrabold text-[#08090c]"
+            className="btn-metallic inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-extrabold text-[#08090c]"
           >
-            <Gamepad2 size={17} />
+            <Gamepad2 size={16} />
             <span>Nova Inscrição</span>
           </button>
         </div>
       </section>
 
-      <section className="relative z-10 py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative z-10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <Reveal>
             <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">

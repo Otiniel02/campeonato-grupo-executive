@@ -47,6 +47,10 @@ export const Navbar: React.FC<NavbarProps> = ({
     setUserMenuOpen(false);
   };
 
+  const statsLabel = cms.ui?.statsButtonLabel || 'Minhas Estatísticas';
+  const loginLabel = cms.ui?.loginButtonLabel || 'Entrar';
+  const accountLabel = cms.ui?.accountButtonLabel || 'A minha conta';
+
   return (
     <header className="sticky top-0 z-50 border-b border-white/10 bg-[#08090c]/95 text-white backdrop-blur-xl">
       {publicSettings.maintenanceNotice && (
@@ -84,7 +88,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               }`}
             >
               <BarChart3 size={15} strokeWidth={2.2} />
-              <span className="hidden sm:inline">Minhas Estatísticas</span>
+              <span className="hidden sm:inline">{statsLabel}</span>
               <span className="sm:hidden">Estatísticas</span>
             </button>
 
@@ -106,7 +110,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                       {getInitials(user.fullName)}
                     </span>
                   )}
-                  <span className="hidden sm:inline">A minha conta</span>
+                  <span className="hidden sm:inline">{accountLabel}</span>
                   <span className="sm:hidden">Conta</span>
                   <ChevronDown size={14} className="text-neutral-300" />
                 </button>
@@ -171,7 +175,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 }`}
               >
                 <UserIcon size={15} strokeWidth={2.2} />
-                <span>Entrar</span>
+                <span>{loginLabel}</span>
               </button>
             )}
           </div>

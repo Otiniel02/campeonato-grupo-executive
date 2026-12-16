@@ -146,11 +146,20 @@ export interface NavItemConfig {
   order: number;
 }
 
+export interface RulePillarItem {
+  id: string;
+  icon: 'users' | 'clock' | 'shield' | 'trophy';
+  title: string;
+  desc: string;
+}
+
 export interface CmsConfig {
   brand: {
     siteName: string;
     tagline: string;
     logoUrl: string;
+    trophyImageUrl?: string;
+    heroAccentImageUrl?: string;
     heroImageUrl: string;
     footerCopyright: string;
     institutionalEmail: string;
@@ -161,6 +170,11 @@ export interface CmsConfig {
       instagram: string;
       youtube: string;
     };
+  };
+  ui?: {
+    statsButtonLabel: string;
+    loginButtonLabel: string;
+    accountButtonLabel: string;
   };
   home: {
     heroBadge: string;
@@ -184,8 +198,15 @@ export interface CmsConfig {
   pages: {
     competicoes: { badge: string; title: string; subtitle: string };
     classificacao: { badge: string; title: string; subtitle: string };
-    calendario: { badge: string; title: string; subtitle: string };
-    regulamento: { badge: string; title: string; subtitle: string };
+    calendario: { badge: string; title: string; subtitle: string; programHeading?: string };
+    regulamento: {
+      badge: string;
+      title: string;
+      subtitle: string;
+      rulesHeading?: string;
+      ctaTitle?: string;
+      ctaSubtitle?: string;
+    };
     sobre: {
       badge: string;
       title: string;
@@ -193,9 +214,21 @@ export interface CmsConfig {
       missionBadge: string;
       missionTitle: string;
       missionText: string;
+      missionCtaPrimary?: string;
+      missionCtaSecondary?: string;
+      committeeHeading?: string;
+      faqHeading?: string;
+      contactHeading?: string;
     };
     inscricao: { badge: string; title: string; subtitle: string };
+    auth?: {
+      loginTitle: string;
+      loginSubtitle: string;
+      registerTitle: string;
+      registerSubtitle: string;
+    };
   };
+  rulesPillars?: RulePillarItem[];
   values: ValueItem[];
   committee: CommitteeItem[];
   games: GameInfo[];

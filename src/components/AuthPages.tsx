@@ -18,6 +18,12 @@ import { ExecutiveLogo } from './ExecutiveLogo';
 interface AuthPageProps {
   mode: 'entrar' | 'registar';
   logoUrl: string;
+  authCopy?: {
+    loginTitle: string;
+    loginSubtitle: string;
+    registerTitle: string;
+    registerSubtitle: string;
+  };
   games: GameInfo[];
   publicSettings: PublicSettings;
   onAuthSuccess: (user: User) => void;
@@ -27,6 +33,7 @@ interface AuthPageProps {
 export const AuthPages: React.FC<AuthPageProps> = ({
   mode,
   logoUrl,
+  authCopy,
   games,
   publicSettings,
   onAuthSuccess,
@@ -107,31 +114,33 @@ export const AuthPages: React.FC<AuthPageProps> = ({
   const pwdHasMix = /[A-Za-zÀ-ÿ]/.test(password) && /[0-9]/.test(password);
 
   return (
-    <section className="relative overflow-hidden bg-[#07080a] py-10 sm:py-14 text-white">
+    <section className="relative flex-1 flex flex-col items-center justify-center overflow-hidden bg-[#07080a] px-4 py-6 sm:py-8 text-white">
       <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
-      <div className="relative z-10 max-w-md mx-auto px-4 sm:px-6">
-        <div className="rounded-2xl border border-white/15 bg-[#111318] p-6 sm:p-8 shadow-[0_24px_70px_rgba(0,0,0,0.7)]">
-          <div className="mb-6 text-center">
-            <div className="mb-4 flex justify-center">
+      <div className="relative z-10 w-full max-w-md mx-auto">
+        <div className="rounded-2xl border border-white/15 bg-[#111318] p-5 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.7)]">
+          <div className="mb-5 text-center">
+            <div className="mb-3 flex justify-center">
               <ExecutiveLogo inverted logoUrl={logoUrl} className="h-7" />
             </div>
 
             {mode === 'entrar' ? (
               <>
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-                  Iniciar Sessão
+                  {authCopy?.loginTitle || 'Iniciar Sessão'}
                 </h1>
                 <p className="mt-1 text-xs sm:text-sm text-neutral-400">
-                  Acede às tuas estatísticas, resultados e classificação.
+                  {authCopy?.loginSubtitle ||
+                    'Acede às tuas estatísticas, resultados e classificação.'}
                 </p>
               </>
             ) : (
               <>
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
-                  Criar Conta
+                  {authCopy?.registerTitle || 'Criar Conta'}
                 </h1>
                 <p className="mt-1 text-xs sm:text-sm text-neutral-400">
-                  Regista-te para acompanhar o teu percurso nas Competições Internas.
+                  {authCopy?.registerSubtitle ||
+                    'Regista-te para acompanhar o teu percurso nas Competições Internas.'}
                 </p>
               </>
             )}

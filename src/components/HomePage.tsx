@@ -30,7 +30,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   onGoToRegister,
   onNavigate,
 }) => {
-  const { home, games } = cms;
+  const { home, games, brand } = cms;
 
   const isLegacyCopy =
     home.heroTitleLine1 === 'Campeonatos Internos' &&
@@ -46,6 +46,13 @@ export const HomePage: React.FC<HomePageProps> = ({
   const primaryCta = isLegacyCopy
     ? 'Inscreve-te Agora'
     : home.heroPrimaryCta || 'Inscreve-te Agora';
+  const secondaryCta = home.heroSecondaryCta || 'Ver Classificação';
+  const modalitiesHeading =
+    home.modalitiesHeading === 'Modalidades em Competição'
+      ? 'Jogos Disponíveis'
+      : home.modalitiesHeading || 'Jogos Disponíveis';
+  const trophyImageUrl = brand.trophyImageUrl || '/images/hero-trophy-gold.png';
+  const heroAccentImageUrl = brand.heroAccentImageUrl || '/images/xadrez-hd.jpg';
 
   return (
     <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
@@ -66,7 +73,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         aria-hidden="true"
       >
         <img
-          src="/images/xadrez.png"
+          src={heroAccentImageUrl}
           alt=""
           className="h-full w-full object-cover grayscale contrast-125 blur-[2px]"
         />
@@ -118,7 +125,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       className="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-5 py-3 text-sm font-semibold text-neutral-100 transition-all duration-200 hover:-translate-y-0.5 hover:border-white/50 hover:bg-white/[0.1]"
                     >
                       <Medal size={16} />
-                      <span>Ver Classificação</span>
+                      <span>{secondaryCta}</span>
                     </button>
                   )}
                 </div>
@@ -133,8 +140,8 @@ export const HomePage: React.FC<HomePageProps> = ({
                   aria-hidden="true"
                 />
                 <img
-                  src="/images/hero-trophy-gold.png"
-                  alt="Troféu Oficial das Competições Internas do Grupo Executive"
+                  src={trophyImageUrl}
+                  alt={`Troféu Oficial — ${brand.siteName}`}
                   className="trophy-ambient relative z-10 h-56 sm:h-64 md:h-[290px] lg:h-[340px] xl:h-[360px] w-auto object-contain select-none drop-shadow-[0_22px_32px_rgba(0,0,0,0.8)]"
                 />
               </Reveal>
@@ -155,7 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   <Trophy size={15} strokeWidth={2} />
                 </span>
                 <h2 className="text-sm sm:text-base font-bold tracking-wide text-white">
-                  Jogos Disponíveis
+                  {modalitiesHeading}
                 </h2>
               </div>
               <span className="h-px flex-1 max-w-[200px] bg-gradient-to-l from-transparent to-white/25" />

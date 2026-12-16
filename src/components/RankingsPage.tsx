@@ -47,26 +47,28 @@ export const RankingsPage: React.FC<RankingsPageProps> = ({ cms, currentUser, on
   const top3 = rankings.slice(0, 3);
 
   return (
-    <div className="relative overflow-hidden bg-[#07080a] text-white">
+    <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
       <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-2.5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-neutral-400">
-            <span className="inline-block h-0.5 w-6 rounded-full bg-white" />
-            <span>{cms.pages.classificacao.badge}</span>
+      <section className="relative z-10 border-b border-white/10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="inline-block h-0.5 w-5 rounded-full bg-white" />
+              <span>{cms.pages.classificacao.badge}</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+              {cms.pages.classificacao.title}
+            </h1>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
-            {cms.pages.classificacao.title}
-          </h1>
-          <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-neutral-300">
+          <p className="max-w-[50ch] text-xs sm:text-sm text-neutral-400">
             {cms.pages.classificacao.subtitle}
           </p>
         </div>
       </section>
 
-      <section className="relative z-10 py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative z-10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           {top3.length > 0 && (
             <Reveal>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">

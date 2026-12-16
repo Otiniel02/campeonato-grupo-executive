@@ -445,12 +445,35 @@ export async function getCmsConfig() {
       home.heroPrimaryCta = DEFAULT_CMS.home.heroPrimaryCta;
       home.modalitiesHeading = DEFAULT_CMS.home.modalitiesHeading;
     }
+    const LEGACY_IMG_UPGRADES = {
+      '/images/matraquilhos.png': '/images/matraquilhos-hd.jpg',
+      '/images/xadrez.png': '/images/xadrez-hd.jpg',
+      '/images/damas.png': '/images/damas-hd.jpg',
+    };
+    const mergedGames = (Array.isArray(parsed.games) ? parsed.games : DEFAULT_CMS.games).map((g) => ({
+      ...g,
+      image: LEGACY_IMG_UPGRADES[g.image] || g.image,
+    }));
     return {
       ...DEFAULT_CMS,
       ...parsed,
       brand: { ...DEFAULT_CMS.brand, ...(parsed.brand || {}) },
+      ui: { ...DEFAULT_CMS.ui, ...(parsed.ui || {}) },
       home,
-      pages: { ...DEFAULT_CMS.pages, ...(parsed.pages || {}) },
+      pages: {
+        competicoes: { ...DEFAULT_CMS.pages.competicoes, ...(parsed.pages?.competicoes || {}) },
+        classificacao: { ...DEFAULT_CMS.pages.classificacao, ...(parsed.pages?.classificacao || {}) },
+        calendario: { ...DEFAULT_CMS.pages.calendario, ...(parsed.pages?.calendario || {}) },
+        regulamento: { ...DEFAULT_CMS.pages.regulamento, ...(parsed.pages?.regulamento || {}) },
+        sobre: { ...DEFAULT_CMS.pages.sobre, ...(parsed.pages?.sobre || {}) },
+        inscricao: { ...DEFAULT_CMS.pages.inscricao, ...(parsed.pages?.inscricao || {}) },
+        auth: { ...DEFAULT_CMS.pages.auth, ...(parsed.pages?.auth || {}) },
+      },
+      rulesPillars:
+        Array.isArray(parsed.rulesPillars) && parsed.rulesPillars.length > 0
+          ? parsed.rulesPillars
+          : DEFAULT_CMS.rulesPillars,
+      games: mergedGames,
     };
   } catch {
     return DEFAULT_CMS;

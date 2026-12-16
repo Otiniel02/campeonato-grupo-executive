@@ -1,8 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Instagram, Linkedin, ShieldAlert, Youtube } from 'lucide-react';
+import { ShieldAlert } from 'lucide-react';
 import { AboutPage } from './components/AboutPage';
 import { AuthPages } from './components/AuthPages';
-import { ExecutiveLogo } from './components/ExecutiveLogo';
 import { HomePage } from './components/HomePage';
 import { ConfirmationModal, RulesModal } from './components/Modals';
 import { Navbar } from './components/Navbar';
@@ -261,10 +260,6 @@ export function App() {
     );
   }
 
-  const footerNavItems = [...(cms.navItems || [])]
-    .filter((item) => item.visibleInFooter && (user || item.target !== 'classificacao'))
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
   return (
     <div className="min-h-dvh flex flex-col overflow-x-hidden bg-[#07080a] text-white">
       <Navbar
@@ -348,6 +343,7 @@ export function App() {
           <AuthPages
             mode={activeTab}
             logoUrl={cms.brand.logoUrl}
+            authCopy={cms.pages.auth}
             games={cms.games}
             publicSettings={publicSettings}
             onAuthSuccess={handleAuthSuccess}
@@ -367,72 +363,6 @@ export function App() {
           />
         )}
       </main>
-
-      {/* Dark consistent footer on secondary pages ONLY (never on Home Page) */}
-      {activeTab !== 'inicio' && (
-        <footer className="mt-auto border-t border-white/10 bg-[#07080a] text-neutral-400">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 border-b border-white/10 py-5">
-              <ExecutiveLogo
-                inverted
-                logoUrl={cms.brand.logoUrl}
-                alt={cms.brand.siteName}
-                className="h-6 sm:h-7"
-              />
-
-              <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs sm:text-sm text-neutral-400">
-                {footerNavItems.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => navigate(item.target)}
-                    className="font-medium transition-colors hover:text-white"
-                  >
-                    {item.label}
-                  </button>
-                ))}
-              </div>
-
-              <div
-                className="flex items-center gap-2"
-                aria-label={`Redes sociais ${cms.brand.siteName}`}
-              >
-                <a
-                  href={cms.brand.socialLinks.linkedin}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="LinkedIn"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white hover:bg-white hover:text-[#08090c]"
-                >
-                  <Linkedin size={15} />
-                </a>
-                <a
-                  href={cms.brand.socialLinks.instagram}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Instagram"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white hover:bg-white hover:text-[#08090c]"
-                >
-                  <Instagram size={15} />
-                </a>
-                <a
-                  href={cms.brand.socialLinks.youtube}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="YouTube"
-                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-white/15 text-neutral-300 transition-colors hover:border-white hover:bg-white hover:text-[#08090c]"
-                >
-                  <Youtube size={15} />
-                </a>
-              </div>
-            </div>
-
-            <div className="py-3.5 text-center text-xs text-neutral-500">
-              {cms.brand.footerCopyright}
-            </div>
-          </div>
-        </footer>
-      )}
 
       {/* Smooth Gamified Registration Modal */}
       <RegistrationModal

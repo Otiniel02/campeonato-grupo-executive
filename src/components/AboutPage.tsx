@@ -97,63 +97,65 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   const { pages, brand, values, committee, faqItems, games } = cms;
 
   return (
-    <div className="relative overflow-hidden bg-[#07080a] text-white">
+    <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
       <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-2.5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-neutral-400">
-            <span className="inline-block h-0.5 w-6 rounded-full bg-white" />
-            <span>{pages.sobre.badge}</span>
+      <section className="relative z-10 border-b border-white/10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="inline-block h-0.5 w-5 rounded-full bg-white" />
+              <span>{pages.sobre.badge}</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+              {pages.sobre.title}
+            </h1>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
-            {pages.sobre.title}
-          </h1>
-          <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-neutral-300">
+          <p className="max-w-[50ch] text-xs sm:text-sm text-neutral-400">
             {pages.sobre.subtitle}
           </p>
         </div>
       </section>
 
-      <section className="relative z-10 py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative z-10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           {/* CONCISE MISSION & METRICS */}
           <Reveal>
-            <div className="rounded-2xl border border-white/12 bg-[#111318] p-6 sm:p-8">
-              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-6 lg:gap-8">
-                <div className="lg:col-span-7 space-y-4">
-                  <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-400">
-                    <Compass size={15} className="text-white" />
+            <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
+              <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-5 lg:gap-6">
+                <div className="lg:col-span-7 space-y-3">
+                  <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+                    <Compass size={14} className="text-white" />
                     <span>{pages.sobre.missionBadge}</span>
                   </div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
+                  <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-snug">
                     {pages.sobre.missionTitle}
                   </h2>
-                  <p className="max-w-[58ch] text-sm sm:text-base leading-relaxed text-neutral-300">
+                  <p className="max-w-[58ch] text-xs sm:text-sm leading-relaxed text-neutral-300">
                     {pages.sobre.missionText}
                   </p>
 
-                  <div className="flex flex-wrap gap-3 pt-1">
+                  <div className="flex flex-wrap gap-2.5 pt-1">
                     <button
                       type="button"
                       onClick={onGoToRegister}
-                      className="btn-metallic inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-extrabold text-[#08090c]"
+                      className="btn-metallic inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-extrabold text-[#08090c]"
                     >
                       <span>Inscreve-te Agora</span>
-                      <ArrowRight size={15} />
+                      <ArrowRight size={14} />
                     </button>
                     <button
                       type="button"
                       onClick={onGoToRules}
-                      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-4 py-2.5 text-sm font-semibold text-white hover:border-white/50"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:border-white/50"
                     >
-                      <BookOpen size={15} />
+                      <BookOpen size={14} />
                       <span>Ver Regulamento</span>
                     </button>
                   </div>
                 </div>
 
-                <div className="lg:col-span-5 grid grid-cols-2 gap-3.5">
+                <div className="lg:col-span-5 grid grid-cols-2 gap-3">
                   {[
                     { value: String(games.length), label: 'Modalidades', icon: Award },
                     { value: '8', label: 'Departamentos', icon: Building2 },
@@ -164,15 +166,19 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                     return (
                       <div
                         key={stat.label}
-                        className="rounded-xl border border-white/10 bg-white/[0.04] p-4"
+                        className="rounded-xl border border-white/10 bg-white/[0.04] p-3.5"
                       >
-                        <span className="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-[#08090c]">
-                          <Icon size={16} />
-                        </span>
-                        <div className="text-2xl font-extrabold tracking-tight text-white">
-                          {stat.value}
+                        <div className="flex items-center justify-between">
+                          <span className="text-xl font-extrabold tracking-tight text-white">
+                            {stat.value}
+                          </span>
+                          <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white text-[#08090c]">
+                            <Icon size={14} />
+                          </span>
                         </div>
-                        <div className="text-xs font-semibold text-neutral-400">{stat.label}</div>
+                        <div className="mt-1 text-[11px] font-semibold text-neutral-400">
+                          {stat.label}
+                        </div>
                       </div>
                     );
                   })}
@@ -208,7 +214,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
                 <h2 className="mb-4 inline-flex items-center gap-2.5 text-lg font-extrabold text-white">
                   <span className="inline-block h-0.5 w-5 rounded-full bg-white" />
-                  <span>Comissão Organizadora</span>
+                  <span>{pages.sobre.committeeHeading || 'Comissão Organizadora'}</span>
                 </h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                   {committee.map((m) => (
@@ -241,7 +247,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 <div className="mb-4 flex items-center gap-2.5">
                   <HelpCircle size={19} className="shrink-0 text-white" />
                   <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                    Perguntas Frequentes
+                    {pages.sobre.faqHeading || 'Perguntas Frequentes'}
                   </h3>
                 </div>
 
@@ -302,7 +308,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 <div className="mb-4 flex items-center gap-2.5">
                   <MessageSquare size={19} className="shrink-0 text-white" />
                   <h3 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
-                    Contactar Organização
+                    {pages.sobre.contactHeading || 'Contactar Organização'}
                   </h3>
                 </div>
 

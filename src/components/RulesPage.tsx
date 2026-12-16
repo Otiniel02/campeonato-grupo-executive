@@ -58,47 +58,55 @@ export const RulesPage: React.FC<RulesPageProps> = ({
     });
   }, [activeCategory, query, cms.rulesSections]);
 
+  const pillarIcons = { users: Users, clock: Clock, shield: ShieldCheck, trophy: Trophy };
+  const pillars =
+    cms.rulesPillars && cms.rulesPillars.length > 0
+      ? cms.rulesPillars
+      : [
+          { id: 'p1', icon: 'users' as const, title: 'Inscrição Gratuita', desc: 'Aberto a todos os colaboradores.' },
+          { id: 'p2', icon: 'clock' as const, title: 'Tolerância 10 min', desc: 'Pontualidade em cada jornada.' },
+          { id: 'p3', icon: 'shield' as const, title: 'Desportivismo', desc: 'Respeito e transparência.' },
+          { id: 'p4', icon: 'trophy' as const, title: 'Prémios Oficiais', desc: 'Troféus em todas as modalidades.' },
+        ];
+
   return (
-    <div className="relative overflow-hidden bg-[#07080a] text-white">
+    <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
       <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
 
-      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-2.5 inline-flex items-center gap-2.5 text-xs font-bold uppercase tracking-wider text-neutral-400">
-            <span className="inline-block h-0.5 w-6 rounded-full bg-white" />
-            <span>{cms.pages.regulamento.badge}</span>
+      <section className="relative z-10 border-b border-white/10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <div className="mb-1.5 inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
+              <span className="inline-block h-0.5 w-5 rounded-full bg-white" />
+              <span>{cms.pages.regulamento.badge}</span>
+            </div>
+            <h1 className="text-xl sm:text-2xl lg:text-3xl font-extrabold tracking-tight text-white">
+              {cms.pages.regulamento.title}
+            </h1>
           </div>
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
-            {cms.pages.regulamento.title}
-          </h1>
-          <p className="mt-2 max-w-[60ch] text-sm sm:text-base leading-relaxed text-neutral-300">
+          <p className="max-w-[50ch] text-xs sm:text-sm text-neutral-400">
             {cms.pages.regulamento.subtitle}
           </p>
         </div>
       </section>
 
-      <section className="relative z-10 py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative z-10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           <Reveal>
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-              {[
-                { icon: Users, title: 'Inscrição Gratuita', desc: 'Aberto a todos os colaboradores.' },
-                { icon: Clock, title: 'Tolerância 10 min', desc: 'Pontualidade em cada jornada.' },
-                { icon: ShieldCheck, title: 'Desportivismo', desc: 'Respeito e transparência.' },
-                { icon: Trophy, title: 'Prémios Oficiais', desc: 'Troféus em todas as modalidades.' },
-              ].map((item) => {
-                const Icon = item.icon;
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+              {pillars.map((item) => {
+                const Icon = pillarIcons[item.icon] || Trophy;
                 return (
                   <div
-                    key={item.title}
-                    className="flex items-start gap-3 rounded-2xl border border-white/12 bg-[#111318] p-4"
+                    key={item.id}
+                    className="flex items-center gap-2.5 rounded-xl border border-white/12 bg-[#111318] p-3"
                   >
-                    <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white">
-                      <Icon size={18} />
+                    <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-white/15 bg-white/[0.06] text-white">
+                      <Icon size={16} />
                     </span>
-                    <div>
-                      <h3 className="text-xs sm:text-sm font-extrabold text-white">{item.title}</h3>
-                      <p className="mt-0.5 text-xs text-neutral-400">{item.desc}</p>
+                    <div className="min-w-0">
+                      <h3 className="truncate text-xs font-extrabold text-white">{item.title}</h3>
+                      <p className="truncate text-[11px] text-neutral-400">{item.desc}</p>
                     </div>
                   </div>
                 );
@@ -106,25 +114,20 @@ export const RulesPage: React.FC<RulesPageProps> = ({
             </div>
           </Reveal>
 
-          <Reveal delay={60}>
-            <div className="rounded-2xl border border-white/12 bg-[#111318] p-5 sm:p-6">
-              <div className="mb-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-white/10 pb-5">
-                <div className="flex items-center gap-2.5">
-                  <BookOpen size={20} className="shrink-0 text-white" />
-                  <div>
-                    <h2 className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                      Normas por Modalidade
-                    </h2>
-                    <p className="text-xs text-neutral-400">
-                      Filtra por tema ou pesquisa uma regra específica.
-                    </p>
-                  </div>
+          <Reveal delay={50}>
+            <div className="rounded-2xl border border-white/12 bg-[#111318] p-4 sm:p-5">
+              <div className="mb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-2">
+                  <BookOpen size={18} className="shrink-0 text-white" />
+                  <h2 className="text-base sm:text-lg font-extrabold tracking-tight text-white">
+                    {cms.pages.regulamento.rulesHeading || 'Normas por Modalidade'}
+                  </h2>
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-2.5">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <div className="relative">
                     <Search
-                      size={15}
+                      size={14}
                       className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-400"
                     />
                     <input
@@ -132,27 +135,27 @@ export const RulesPage: React.FC<RulesPageProps> = ({
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Pesquisar regra..."
-                      className="h-10 w-full sm:w-64 rounded-full border border-white/15 bg-white/[0.05] pl-9 pr-3 text-sm text-white placeholder-neutral-500 outline-none focus:border-white/50"
+                      className="h-9 w-full sm:w-56 rounded-full border border-white/15 bg-white/[0.05] pl-8 pr-3 text-xs text-white placeholder-neutral-500 outline-none focus:border-white/50"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="inline-flex h-10 items-center justify-center gap-2 rounded-full border border-white/20 bg-white/[0.04] px-4 text-xs sm:text-sm font-semibold text-neutral-200 hover:border-white/50 hover:text-white"
+                    className="inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-white/20 bg-white/[0.04] px-3.5 text-xs font-semibold text-neutral-200 hover:border-white/50 hover:text-white"
                   >
-                    <Printer size={15} />
+                    <Printer size={14} />
                     <span>Imprimir</span>
                   </button>
                 </div>
               </div>
 
-              <div className="mb-6 flex flex-wrap gap-2">
+              <div className="mb-4 flex flex-wrap gap-1.5">
                 {filters.map((f) => (
                   <button
                     key={f.id}
                     type="button"
                     onClick={() => setActiveCategory(f.id)}
-                    className={`rounded-full border px-3.5 py-1.5 text-xs sm:text-sm font-semibold transition-all ${
+                    className={`rounded-full border px-3 py-1 text-xs font-semibold transition-all ${
                       activeCategory === f.id
                         ? 'border-white bg-white text-[#08090c]'
                         : 'border-white/15 bg-white/[0.04] text-neutral-300 hover:border-white/40 hover:text-white'
@@ -206,9 +209,12 @@ export const RulesPage: React.FC<RulesPageProps> = ({
 
               <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-xl border border-white/12 bg-white/[0.04] p-4 sm:p-5">
                 <div>
-                  <h4 className="text-sm font-extrabold text-white">Pronto para competir?</h4>
+                  <h4 className="text-sm font-extrabold text-white">
+                    {cms.pages.regulamento.ctaTitle || 'Pronto para competir?'}
+                  </h4>
                   <p className="text-xs sm:text-sm text-neutral-400">
-                    Consulta as datas das eliminatórias ou confirma já a tua inscrição.
+                    {cms.pages.regulamento.ctaSubtitle ||
+                      'Consulta as datas das eliminatórias ou confirma já a tua inscrição.'}
                   </p>
                 </div>
                 <div className="flex w-full sm:w-auto flex-col sm:flex-row gap-2.5">

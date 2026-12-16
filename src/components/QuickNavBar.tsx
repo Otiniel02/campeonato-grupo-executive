@@ -27,7 +27,7 @@ export const QuickNavBar: React.FC<QuickNavBarProps> = ({ activeTab, user, onNav
   return (
     <nav
       aria-label="Navegação rápida"
-      className="mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-2.5"
+      className="mt-5 pb-2 flex flex-wrap items-center justify-center gap-2"
     >
       {items
         .filter((it) => !it.authOnly || Boolean(user))

@@ -9,9 +9,9 @@ import {
   Layers,
   ListChecks,
   Loader2,
-  Menu as MenuIcon,
   Plus,
   Save,
+  Sparkles,
   Trash2,
   Trophy,
   Upload,
@@ -20,12 +20,15 @@ import { saveAdminCmsApi, uploadAdminMediaApi } from '../../services/api';
 import {
   CalendarEvent,
   CmsConfig,
+  CommitteeItem,
   CustomSection,
   FaqItem,
   GameId,
   NavItemConfig,
   NavTab,
+  RulePillarItem,
   RuleSection,
+  ValueItem,
 } from '../../types';
 
 interface AdminCmsPanelProps {
@@ -33,7 +36,7 @@ interface AdminCmsPanelProps {
   onCmsUpdated: (cms: CmsConfig) => void;
 }
 
-type CmsSubTab = 'identidade' | 'paginas' | 'modalidades' | 'seccoes' | 'menus' | 'conteudos';
+type CmsSubTab = 'identidade' | 'paginas' | 'modalidades' | 'institucional' | 'seccoes' | 'conteudos';
 
 export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated }) => {
   const [subTab, setSubTab] = useState<CmsSubTab>('identidade');
@@ -48,7 +51,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
 
   const showMsg = (type: 'ok' | 'err', msg: string) => {
     setFeedback({ type, msg });
-    setTimeout(() => setFeedback(null), 4000);
+    setTimeout(() => setFeedback(null), 4500);
   };
 
   const handleSave = async (label: string) => {
@@ -56,7 +59,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     try {
       const updated = await saveAdminCmsApi(draft, label);
       onCmsUpdated(updated);
-      showMsg('ok', `Alterações guardadas com sucesso (${label}).`);
+      showMsg('ok', `Alterações publicadas com sucesso (${label}).`);
     } catch (err) {
       showMsg('err', err instanceof Error ? err.message : 'Erro ao guardar conteúdos.');
     } finally {
@@ -82,7 +85,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
       try {
         const url = await uploadAdminMediaApi(reader.result, key);
         onUrl(url);
-        showMsg('ok', 'Imagem carregada. Clica em "Guardar Alterações" para publicar.');
+        showMsg('ok', 'Imagem carregada! Clica em "Publicar Alterações" para aplicar no site.');
       } catch (err) {
         showMsg('err', err instanceof Error ? err.message : 'Erro ao carregar imagem.');
       } finally {
@@ -92,7 +95,43 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     reader.readAsDataURL(file);
   };
 
-  // Custom section helpers
+  // Helpers
+  const ui = draft.ui || {
+    statsButtonLabel: 'Minhas Estatísticas',
+    loginButtonLabel: 'Entrar',
+    accountButtonLabel: 'A minha conta',
+  };
+
+  const authPages = draft.pages.auth || {
+    loginTitle: 'Iniciar Sessão',
+    loginSubtitle: 'Acede às tuas estatísticas, resultados e classificação.',
+    registerTitle: 'Criar Conta',
+    registerSubtitle: 'Regista-te para acompanhar o teu percurso nas Competições Internas.',
+  };
+
+  const rulesPillars = draft.rulesPillars || [];
+
+  const addValue = () => {
+    const item: ValueItem = {
+      id: `val-${Date.now()}`,
+      icon: 'handshake',
+      title: 'Novo Valor',
+      description: 'Descrição concisa deste princípio.',
+    };
+    setDraft((d) => ({ ...d, values: [...d.values, item] }));
+  };
+
+  const addCommittee = () => {
+    const item: CommitteeItem = {
+      id: `com-${Date.now()}`,
+      role: 'Nova Função',
+      team: 'Equipa',
+      location: 'Sede Grupo Executive',
+      description: 'Responsabilidades principais.',
+    };
+    setDraft((d) => ({ ...d, committee: [...d.committee, item] }));
+  };
+
   const addCustomSection = () => {
     const newSec: CustomSection = {
       id: `sec-${Date.now()}`,
@@ -123,7 +162,6 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     }));
   };
 
-  // Nav helpers
   const updateNavItem = (id: string, patch: Partial<NavItemConfig>) => {
     setDraft((d) => ({
       ...d,
@@ -143,7 +181,6 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     setDraft((d) => ({ ...d, navItems: [...d.navItems, item] }));
   };
 
-  // Calendar event helpers
   const addCalendarEvent = () => {
     const ev: CalendarEvent = {
       id: `ev-${Date.now()}`,
@@ -160,7 +197,16 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     setDraft((d) => ({ ...d, calendarEvents: [...d.calendarEvents, ev] }));
   };
 
-  // Rule section helpers
+  const addRulePillar = () => {
+    const pil: RulePillarItem = {
+      id: `pil-${Date.now()}`,
+      icon: 'trophy',
+      title: 'Novo Destaque',
+      desc: 'Descrição curta.',
+    };
+    setDraft((d) => ({ ...d, rulesPillars: [...(d.rulesPillars || []), pil] }));
+  };
+
   const addRuleSection = () => {
     const sec: RuleSection = {
       id: `regra-${Date.now()}`,
@@ -170,7 +216,6 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     setDraft((d) => ({ ...d, rulesSections: [...d.rulesSections, sec] }));
   };
 
-  // FAQ helpers
   const addFaq = () => {
     const item: FaqItem = {
       id: `faq-${Date.now()}`,
@@ -180,25 +225,29 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
     setDraft((d) => ({ ...d, faqItems: [...d.faqItems, item] }));
   };
 
-  const tabs: { id: CmsSubTab; label: string; icon: React.ComponentType<{ size?: number | string }> }[] = [
+  const tabs: {
+    id: CmsSubTab;
+    label: string;
+    icon: React.ComponentType<{ size?: number | string }>;
+  }[] = [
     { id: 'identidade', label: 'Identidade & Imagens', icon: Globe },
     { id: 'paginas', label: 'Textos das Páginas', icon: FileText },
-    { id: 'modalidades', label: 'Modalidades', icon: Trophy },
-    { id: 'seccoes', label: 'Secções Dinâmicas', icon: Layers },
-    { id: 'menus', label: 'Menus & Navegação', icon: MenuIcon },
+    { id: 'modalidades', label: 'Jogos & Fotografias', icon: Trophy },
+    { id: 'institucional', label: 'Valores & Comissão', icon: Sparkles },
+    { id: 'seccoes', label: 'Secções & Menus', icon: Layers },
     { id: 'conteudos', label: 'Calendário, Regras & FAQ', icon: ListChecks },
   ];
 
   return (
     <div className="space-y-5">
-      {/* Header + Save Action */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg sm:text-xl font-extrabold text-[#111317]">
-            Gestão de Conteúdos do Website (CMS)
+            Gestão Completa do Website (Textos & Imagens)
           </h2>
           <p className="text-xs text-neutral-500">
-            Edita textos, imagens, secções, modalidades e menus sem alterar código-fonte.
+            Controla todos os títulos, descrições, botões, fotografias dos jogos, troféu, logótipo,
+            regras, calendário e secções sem tocar em código.
           </p>
         </div>
 
@@ -248,13 +297,16 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
         })}
       </div>
 
-      {/* ==================== 1. IDENTIDADE & IMAGENS ==================== */}
+      {/* ==================== 1. IDENTIDADE & IMAGENS PRINCIPAIS ==================== */}
       {subTab === 'identidade' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
           <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-4">
-            <h3 className="text-sm font-extrabold text-[#111317]">Elementos Visuais & Logótipo</h3>
+            <h3 className="text-sm font-extrabold text-[#111317]">
+              Logótipo, Troféu & Imagens de Destaque
+            </h3>
 
-            <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4 space-y-3">
+            {/* Logótipo */}
+            <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-[#111317]">Logótipo Principal</span>
                 <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-[#111317] hover:border-[#111317]">
@@ -276,11 +328,11 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                   />
                 </label>
               </div>
-              <div className="flex h-16 items-center justify-center rounded-lg border border-neutral-200 bg-white p-3">
+              <div className="flex h-14 items-center justify-center rounded-lg border border-neutral-200 bg-[#07080a] p-3">
                 <img
                   src={draft.brand.logoUrl}
-                  alt="Pré-visualização do logótipo"
-                  className="max-h-10 w-auto object-contain"
+                  alt="Logótipo"
+                  className="max-h-8 w-auto object-contain brightness-0 invert"
                 />
               </div>
               <input
@@ -289,53 +341,103 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                 onChange={(e) =>
                   setDraft((d) => ({ ...d, brand: { ...d.brand, logoUrl: e.target.value } }))
                 }
-                placeholder="Caminho ou endereço do logótipo"
+                placeholder="/images/logo-grupo-executive.png"
                 className="h-9 w-full rounded-lg border border-neutral-300 bg-white px-3 text-xs"
               />
             </div>
 
-            <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4 space-y-3">
+            {/* Troféu Principal */}
+            <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4 space-y-2.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#111317]">Banner Principal (Início)</span>
+                <span className="text-xs font-bold text-[#111317]">
+                  Troféu Principal (Página Inicial)
+                </span>
                 <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-[#111317] hover:border-[#111317]">
-                  {uploadingKey === 'hero' ? (
+                  {uploadingKey === 'trophy' ? (
                     <Loader2 size={13} className="animate-spin" />
                   ) : (
                     <Upload size={13} />
                   )}
-                  <span>Carregar banner</span>
+                  <span>Carregar troféu (PNG)</span>
                   <input
                     type="file"
                     accept="image/*"
                     className="sr-only"
                     onChange={(e) =>
-                      handleUploadImage(e, 'hero', (url) =>
-                        setDraft((d) => ({ ...d, brand: { ...d.brand, heroImageUrl: url } }))
+                      handleUploadImage(e, 'trophy', (url) =>
+                        setDraft((d) => ({ ...d, brand: { ...d.brand, trophyImageUrl: url } }))
                       )
                     }
                   />
                 </label>
               </div>
-              <div className="h-28 overflow-hidden rounded-lg border border-neutral-200 bg-[#111317]">
+              <div className="flex h-28 items-center justify-center rounded-lg border border-neutral-200 bg-[#07080a] p-2">
                 <img
-                  src={draft.brand.heroImageUrl}
-                  alt="Banner principal"
-                  className="h-full w-full object-cover"
+                  src={draft.brand.trophyImageUrl || '/images/hero-trophy-gold.png'}
+                  alt="Troféu"
+                  className="max-h-24 w-auto object-contain"
                 />
               </div>
               <input
                 type="text"
-                value={draft.brand.heroImageUrl}
+                value={draft.brand.trophyImageUrl || '/images/hero-trophy-gold.png'}
                 onChange={(e) =>
-                  setDraft((d) => ({ ...d, brand: { ...d.brand, heroImageUrl: e.target.value } }))
+                  setDraft((d) => ({
+                    ...d,
+                    brand: { ...d.brand, trophyImageUrl: e.target.value },
+                  }))
+                }
+                className="h-9 w-full rounded-lg border border-neutral-300 bg-white px-3 text-xs"
+              />
+            </div>
+
+            {/* Imagem de Fundo Lateral */}
+            <div className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-[#111317]">
+                  Imagem Atmosférica de Fundo (Início)
+                </span>
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-[#111317] hover:border-[#111317]">
+                  {uploadingKey === 'hero-accent' ? (
+                    <Loader2 size={13} className="animate-spin" />
+                  ) : (
+                    <Upload size={13} />
+                  )}
+                  <span>Carregar imagem</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) =>
+                      handleUploadImage(e, 'hero-accent', (url) =>
+                        setDraft((d) => ({
+                          ...d,
+                          brand: { ...d.brand, heroAccentImageUrl: url },
+                        }))
+                      )
+                    }
+                  />
+                </label>
+              </div>
+              <input
+                type="text"
+                value={draft.brand.heroAccentImageUrl || '/images/xadrez-hd.jpg'}
+                onChange={(e) =>
+                  setDraft((d) => ({
+                    ...d,
+                    brand: { ...d.brand, heroAccentImageUrl: e.target.value },
+                  }))
                 }
                 className="h-9 w-full rounded-lg border border-neutral-300 bg-white px-3 text-xs"
               />
             </div>
           </div>
 
-          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3.5">
-            <h3 className="text-sm font-extrabold text-[#111317]">Informação Institucional</h3>
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-4">
+            <h3 className="text-sm font-extrabold text-[#111317]">
+              Informação Institucional & Rótulos do Cabeçalho
+            </h3>
+
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs font-bold text-[#111317]">Nome da marca</label>
@@ -349,7 +451,9 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-[#111317]">Subtítulo</label>
+                <label className="mb-1 block text-xs font-bold text-[#111317]">
+                  Título da aba do navegador
+                </label>
                 <input
                   type="text"
                   value={draft.brand.tagline}
@@ -357,6 +461,57 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                     setDraft((d) => ({ ...d, brand: { ...d.brand, tagline: e.target.value } }))
                   }
                   className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs font-medium"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 rounded-xl border border-neutral-200 bg-[#f7f8fa] p-3.5">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#111317]">
+                  Botão Estatísticas
+                </label>
+                <input
+                  type="text"
+                  value={ui.statsButtonLabel}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      ui: { ...ui, statsButtonLabel: e.target.value },
+                    }))
+                  }
+                  className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#111317]">
+                  Botão Entrar
+                </label>
+                <input
+                  type="text"
+                  value={ui.loginButtonLabel}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      ui: { ...ui, loginButtonLabel: e.target.value },
+                    }))
+                  }
+                  className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold text-[#111317]">
+                  Botão Conta
+                </label>
+                <input
+                  type="text"
+                  value={ui.accountButtonLabel}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      ui: { ...ui, accountButtonLabel: e.target.value },
+                    }))
+                  }
+                  className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs"
                 />
               </div>
             </div>
@@ -395,7 +550,9 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#111317]">Sede / Localização</label>
+              <label className="mb-1 block text-xs font-bold text-[#111317]">
+                Sede / Localização
+              </label>
               <input
                 type="text"
                 value={draft.brand.headquarters}
@@ -406,24 +563,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs font-bold text-[#111317]">
-                Direitos de autor (Rodapé)
-              </label>
-              <input
-                type="text"
-                value={draft.brand.footerCopyright}
-                onChange={(e) =>
-                  setDraft((d) => ({
-                    ...d,
-                    brand: { ...d.brand, footerCopyright: e.target.value },
-                  }))
-                }
-                className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs font-medium"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
               {(['linkedin', 'instagram', 'youtube'] as const).map((net) => (
                 <div key={net}>
                   <label className="mb-1 block text-[11px] font-bold uppercase text-neutral-500">
@@ -450,7 +590,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
         </div>
       )}
 
-      {/* ==================== 2. TEXTOS DAS PÁGINAS ==================== */}
+      {/* ==================== 2. TEXTOS DE TODAS AS PÁGINAS ==================== */}
       {subTab === 'paginas' && (
         <div className="space-y-5">
           {/* Página Inicial */}
@@ -458,23 +598,26 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
             <h3 className="text-sm font-extrabold text-[#111317]">Página Inicial</h3>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <div>
-                <label className="mb-1 block text-xs font-bold">Etiqueta superior</label>
-                <input
-                  type="text"
-                  value={draft.home.heroBadge}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, home: { ...d.home, heroBadge: e.target.value } }))
-                  }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
-                />
-              </div>
-              <div>
                 <label className="mb-1 block text-xs font-bold">Título (1.ª linha)</label>
                 <input
                   type="text"
                   value={draft.home.heroTitleLine1}
                   onChange={(e) =>
                     setDraft((d) => ({ ...d, home: { ...d.home, heroTitleLine1: e.target.value } }))
+                  }
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs font-bold"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold">Prefixo (2.ª linha)</label>
+                <input
+                  type="text"
+                  value={draft.home.heroTitlePrefix}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      home: { ...d.home, heroTitlePrefix: e.target.value },
+                    }))
                   }
                   className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
                 />
@@ -490,13 +633,13 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                       home: { ...d.home, heroTitleHighlight: e.target.value },
                     }))
                   }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs font-bold"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold">Descrição principal</label>
+              <label className="mb-1 block text-xs font-bold">Texto de apoio</label>
               <textarea
                 rows={2}
                 value={draft.home.heroSubtitle}
@@ -507,7 +650,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="mb-1 block text-xs font-bold">Botão principal</label>
                 <input
@@ -520,7 +663,7 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Botão secundário</label>
+                <label className="mb-1 block text-xs font-bold">Botão secundário (autenticado)</label>
                 <input
                   type="text"
                   value={draft.home.heroSecondaryCta}
@@ -534,76 +677,23 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold">Data limite inscrições</label>
+                <label className="mb-1 block text-xs font-bold">Título da secção dos jogos</label>
                 <input
                   type="text"
-                  value={draft.home.statsDatesValue}
+                  value={draft.home.modalitiesHeading}
                   onChange={(e) =>
                     setDraft((d) => ({
                       ...d,
-                      home: { ...d.home, statsDatesValue: e.target.value },
+                      home: { ...d.home, modalitiesHeading: e.target.value },
                     }))
                   }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold">Data das Finais</label>
-                <input
-                  type="text"
-                  value={draft.home.statsFinalsValue}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      home: { ...d.home, statsFinalsValue: e.target.value },
-                    }))
-                  }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3 border-t border-neutral-100 pt-3">
-              <div>
-                <label className="mb-1 block text-xs font-bold">Banner escuro — Título 1</label>
-                <input
-                  type="text"
-                  value={draft.home.ctaTitleLine1}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, home: { ...d.home, ctaTitleLine1: e.target.value } }))
-                  }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold">Banner escuro — Título 2</label>
-                <input
-                  type="text"
-                  value={draft.home.ctaTitleLine2}
-                  onChange={(e) =>
-                    setDraft((d) => ({ ...d, home: { ...d.home, ctaTitleLine2: e.target.value } }))
-                  }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
-                />
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold">Banner escuro — Botão</label>
-                <input
-                  type="text"
-                  value={draft.home.ctaButtonLabel}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      home: { ...d.home, ctaButtonLabel: e.target.value },
-                    }))
-                  }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs"
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-3 text-xs font-bold"
                 />
               </div>
             </div>
           </div>
 
-          {/* Cabeçalhos de todas as restantes páginas */}
+          {/* Todas as Páginas Internas */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {(
               [
@@ -665,8 +755,97 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                     placeholder="Descrição"
                     className="w-full rounded-lg border border-neutral-300 p-2.5 text-xs"
                   />
+                  {key === 'calendario' && (
+                    <input
+                      type="text"
+                      value={draft.pages.calendario.programHeading || 'Programa dos Jogos'}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          pages: {
+                            ...d.pages,
+                            calendario: {
+                              ...d.pages.calendario,
+                              programHeading: e.target.value,
+                            },
+                          },
+                        }))
+                      }
+                      placeholder="Título da grelha de eventos"
+                      className="h-8 w-full rounded-lg border border-neutral-300 px-2.5 text-xs"
+                    />
+                  )}
+                  {key === 'regulamento' && (
+                    <div className="grid grid-cols-2 gap-2 border-t border-neutral-100 pt-2">
+                      <input
+                        type="text"
+                        value={draft.pages.regulamento.rulesHeading || 'Normas por Modalidade'}
+                        onChange={(e) =>
+                          setDraft((d) => ({
+                            ...d,
+                            pages: {
+                              ...d.pages,
+                              regulamento: {
+                                ...d.pages.regulamento,
+                                rulesHeading: e.target.value,
+                              },
+                            },
+                          }))
+                        }
+                        placeholder="Título das normas"
+                        className="h-8 rounded-lg border border-neutral-300 px-2.5 text-xs"
+                      />
+                      <input
+                        type="text"
+                        value={draft.pages.regulamento.ctaTitle || 'Pronto para competir?'}
+                        onChange={(e) =>
+                          setDraft((d) => ({
+                            ...d,
+                            pages: {
+                              ...d.pages,
+                              regulamento: { ...d.pages.regulamento, ctaTitle: e.target.value },
+                            },
+                          }))
+                        }
+                        placeholder="Título do bloco final"
+                        className="h-8 rounded-lg border border-neutral-300 px-2.5 text-xs"
+                      />
+                    </div>
+                  )}
                   {key === 'sobre' && (
                     <div className="space-y-2 border-t border-neutral-100 pt-2">
+                      <div className="grid grid-cols-2 gap-2">
+                        <input
+                          type="text"
+                          value={draft.pages.sobre.missionBadge}
+                          onChange={(e) =>
+                            setDraft((d) => ({
+                              ...d,
+                              pages: {
+                                ...d.pages,
+                                sobre: { ...d.pages.sobre, missionBadge: e.target.value },
+                              },
+                            }))
+                          }
+                          placeholder="Etiqueta Missão"
+                          className="h-8 rounded-lg border border-neutral-300 px-2.5 text-xs"
+                        />
+                        <input
+                          type="text"
+                          value={draft.pages.sobre.committeeHeading || 'Comissão Organizadora'}
+                          onChange={(e) =>
+                            setDraft((d) => ({
+                              ...d,
+                              pages: {
+                                ...d.pages,
+                                sobre: { ...d.pages.sobre, committeeHeading: e.target.value },
+                              },
+                            }))
+                          }
+                          placeholder="Título Comissão"
+                          className="h-8 rounded-lg border border-neutral-300 px-2.5 text-xs"
+                        />
+                      </div>
                       <input
                         type="text"
                         value={draft.pages.sobre.missionTitle}
@@ -703,10 +882,74 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
               );
             })}
           </div>
+
+          {/* Páginas de Autenticação */}
+          <div className="rounded-xl border border-neutral-200 bg-white p-4 space-y-3">
+            <h4 className="text-xs font-extrabold uppercase tracking-wider text-neutral-500">
+              Páginas de Autenticação (Entrar / Criar Conta)
+            </h4>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={authPages.loginTitle}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      pages: { ...d.pages, auth: { ...authPages, loginTitle: e.target.value } },
+                    }))
+                  }
+                  placeholder="Título Iniciar Sessão"
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  value={authPages.loginSubtitle}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      pages: { ...d.pages, auth: { ...authPages, loginSubtitle: e.target.value } },
+                    }))
+                  }
+                  placeholder="Subtítulo Iniciar Sessão"
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs"
+                />
+              </div>
+              <div className="space-y-2">
+                <input
+                  type="text"
+                  value={authPages.registerTitle}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      pages: { ...d.pages, auth: { ...authPages, registerTitle: e.target.value } },
+                    }))
+                  }
+                  placeholder="Título Criar Conta"
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs font-bold"
+                />
+                <input
+                  type="text"
+                  value={authPages.registerSubtitle}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      pages: {
+                        ...d.pages,
+                        auth: { ...authPages, registerSubtitle: e.target.value },
+                      },
+                    }))
+                  }
+                  placeholder="Subtítulo Criar Conta"
+                  className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs"
+                />
+              </div>
+            </div>
+          </div>
         </div>
       )}
 
-      {/* ==================== 3. MODALIDADES ==================== */}
+      {/* ==================== 3. JOGOS & FOTOGRAFIAS ==================== */}
       {subTab === 'modalidades' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {draft.games.map((game, idx) => (
@@ -719,20 +962,20 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                   <img
                     src={game.image}
                     alt={game.name}
-                    className="h-12 w-20 rounded-lg object-cover bg-[#14171c]"
+                    className="h-14 w-24 rounded-lg object-cover bg-[#14171c] border border-neutral-200"
                   />
                   <div>
                     <div className="text-sm font-extrabold text-[#111317]">{game.name}</div>
                     <div className="text-[11px] text-neutral-500">ID: {game.id}</div>
                   </div>
                 </div>
-                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2.5 py-1.5 text-xs font-bold text-[#111317] hover:border-[#111317]">
+                <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold text-[#111317] hover:border-[#111317]">
                   {uploadingKey === `game-${game.id}` ? (
                     <Loader2 size={13} className="animate-spin" />
                   ) : (
                     <ImageIcon size={13} />
                   )}
-                  <span>Alterar foto</span>
+                  <span>Carregar foto</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -749,7 +992,24 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                 </label>
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold">URL / Caminho da imagem</label>
+                <input
+                  type="text"
+                  value={game.image}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      games: d.games.map((g, i) =>
+                        i === idx ? { ...g, image: e.target.value } : g
+                      ),
+                    }))
+                  }
+                  className="h-8 w-full rounded-lg border border-neutral-300 px-2.5 text-xs"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-2">
                 <div>
                   <label className="mb-1 block text-[11px] font-bold">Nome</label>
                   <input
@@ -758,14 +1018,32 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                     onChange={(e) =>
                       setDraft((d) => ({
                         ...d,
-                        games: d.games.map((g, i) => (i === idx ? { ...g, name: e.target.value } : g)),
+                        games: d.games.map((g, i) =>
+                          i === idx ? { ...g, name: e.target.value } : g
+                        ),
                       }))
                     }
                     className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs font-bold"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-bold">Vagas máximas</label>
+                  <label className="mb-1 block text-[11px] font-bold">Etiqueta</label>
+                  <input
+                    type="text"
+                    value={game.badgeLabel}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        games: d.games.map((g, i) =>
+                          i === idx ? { ...g, badgeLabel: e.target.value } : g
+                        ),
+                      }))
+                    }
+                    className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold">Vagas</label>
                   <input
                     type="number"
                     min={2}
@@ -836,23 +1114,6 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
               </div>
 
               <div>
-                <label className="mb-1 block text-[11px] font-bold">Descrição curta (Cartão)</label>
-                <input
-                  type="text"
-                  value={game.cardDescription}
-                  onChange={(e) =>
-                    setDraft((d) => ({
-                      ...d,
-                      games: d.games.map((g, i) =>
-                        i === idx ? { ...g, cardDescription: e.target.value } : g
-                      ),
-                    }))
-                  }
-                  className="h-9 w-full rounded-lg border border-neutral-300 px-2.5 text-xs"
-                />
-              </div>
-
-              <div>
                 <label className="mb-1 block text-[11px] font-bold">Formato da competição</label>
                 <textarea
                   rows={2}
@@ -868,234 +1129,437 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
                   className="w-full rounded-lg border border-neutral-300 p-2 text-xs"
                 />
               </div>
+
+              <div>
+                <label className="mb-1 block text-[11px] font-bold">
+                  Pontos de destaque (1 por linha)
+                </label>
+                <textarea
+                  rows={2}
+                  value={game.highlights.join('\n')}
+                  onChange={(e) =>
+                    setDraft((d) => ({
+                      ...d,
+                      games: d.games.map((g, i) =>
+                        i === idx
+                          ? {
+                              ...g,
+                              highlights: e.target.value
+                                .split('\n')
+                                .map((l) => l.trim())
+                                .filter(Boolean),
+                            }
+                          : g
+                      ),
+                    }))
+                  }
+                  className="w-full rounded-lg border border-neutral-300 p-2 text-xs"
+                />
+              </div>
             </div>
           ))}
         </div>
       )}
 
-      {/* ==================== 4. SECÇÕES DINÂMICAS ==================== */}
-      {subTab === 'seccoes' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <p className="text-xs text-neutral-600">
-              Cria blocos adicionais (anúncios, destaques, comunicados) e publica-os em qualquer página.
-            </p>
-            <button
-              type="button"
-              onClick={addCustomSection}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#242830]"
-            >
-              <Plus size={14} />
-              <span>Nova Secção</span>
-            </button>
-          </div>
-
-          {(draft.customSections || []).length === 0 ? (
-            <div className="rounded-xl border border-dashed border-neutral-300 bg-white p-8 text-center text-xs text-neutral-500">
-              Ainda não existem secções personalizadas. Clica em "Nova Secção" para adicionar conteúdo dinâmico.
+      {/* ==================== 4. VALORES & COMISSÃO ==================== */}
+      {subTab === 'institucional' && (
+        <div className="space-y-5">
+          {/* Valores */}
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-[#111317]">Valores (Sobre Nós)</h3>
+              <button
+                type="button"
+                onClick={addValue}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <Plus size={13} />
+                <span>Novo Valor</span>
+              </button>
             </div>
-          ) : (
-            <div className="space-y-4">
-              {draft.customSections.map((sec) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {draft.values.map((val, idx) => (
                 <div
-                  key={sec.id}
-                  className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3"
+                  key={val.id}
+                  className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-3.5 space-y-2"
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <select
-                        value={sec.page}
-                        onChange={(e) =>
-                          updateCustomSection(sec.id, {
-                            page: e.target.value as CustomSection['page'],
-                          })
-                        }
-                        className="h-8 rounded-lg border border-neutral-300 bg-neutral-50 px-2.5 text-xs font-bold"
-                      >
-                        <option value="inicio">Página: Início</option>
-                        <option value="competicoes">Página: Competições</option>
-                        <option value="classificacao">Página: Classificação</option>
-                        <option value="calendario">Página: Calendário</option>
-                        <option value="regulamento">Página: Regulamento</option>
-                        <option value="sobre">Página: Sobre Nós</option>
-                      </select>
-                      <button
-                        type="button"
-                        onClick={() => updateCustomSection(sec.id, { visible: !sec.visible })}
-                        className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
-                          sec.visible
-                            ? 'bg-[#111317] text-white'
-                            : 'bg-neutral-200 text-neutral-600'
-                        }`}
-                      >
-                        {sec.visible ? <Eye size={13} /> : <EyeOff size={13} />}
-                        <span>{sec.visible ? 'Visível' : 'Oculta'}</span>
-                      </button>
-                    </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <select
+                      value={val.icon}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          values: d.values.map((v, i) =>
+                            i === idx ? { ...v, icon: e.target.value as ValueItem['icon'] } : v
+                          ),
+                        }))
+                      }
+                      className="h-8 rounded-lg border border-neutral-300 bg-white px-2 text-xs"
+                    >
+                      <option value="handshake">Equipa</option>
+                      <option value="target">Objectivo</option>
+                      <option value="sparkles">Energia</option>
+                      <option value="trophy">Troféu</option>
+                      <option value="users">Comunidade</option>
+                      <option value="shield">Respeito</option>
+                    </select>
                     <button
                       type="button"
-                      onClick={() => removeCustomSection(sec.id)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-bold text-red-600 hover:bg-red-50"
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          values: d.values.filter((_, i) => i !== idx),
+                        }))
+                      }
+                      className="inline-flex h-7 w-7 items-center justify-center rounded text-neutral-400 hover:text-red-600"
                     >
-                      <Trash2 size={13} />
-                      <span>Eliminar</span>
+                      <Trash2 size={14} />
                     </button>
                   </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                    <input
-                      type="text"
-                      value={sec.subtitle}
-                      onChange={(e) => updateCustomSection(sec.id, { subtitle: e.target.value })}
-                      placeholder="Subtítulo / Etiqueta"
-                      className="h-9 rounded-lg border border-neutral-300 px-3 text-xs"
-                    />
-                    <input
-                      type="text"
-                      value={sec.title}
-                      onChange={(e) => updateCustomSection(sec.id, { title: e.target.value })}
-                      placeholder="Título da secção"
-                      className="h-9 rounded-lg border border-neutral-300 px-3 text-xs font-bold"
-                    />
-                  </div>
-
+                  <input
+                    type="text"
+                    value={val.title}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        values: d.values.map((v, i) =>
+                          i === idx ? { ...v, title: e.target.value } : v
+                        ),
+                      }))
+                    }
+                    className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold"
+                  />
                   <textarea
                     rows={2}
-                    value={sec.content}
-                    onChange={(e) => updateCustomSection(sec.id, { content: e.target.value })}
-                    placeholder="Conteúdo da secção..."
-                    className="w-full rounded-lg border border-neutral-300 p-2.5 text-xs"
+                    value={val.description}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        values: d.values.map((v, i) =>
+                          i === idx ? { ...v, description: e.target.value } : v
+                        ),
+                      }))
+                    }
+                    className="w-full rounded-lg border border-neutral-300 bg-white p-2 text-xs"
                   />
+                </div>
+              ))}
+            </div>
+          </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3 items-center">
+          {/* Comissão Organizadora */}
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-[#111317]">Comissão Organizadora</h3>
+              <button
+                type="button"
+                onClick={addCommittee}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <Plus size={13} />
+                <span>Novo Membro / Equipa</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {draft.committee.map((m, idx) => (
+                <div
+                  key={m.id}
+                  className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-3.5 space-y-2"
+                >
+                  <div className="flex items-center gap-2">
                     <input
                       type="text"
-                      value={sec.ctaLabel || ''}
-                      onChange={(e) => updateCustomSection(sec.id, { ctaLabel: e.target.value })}
-                      placeholder="Texto do botão (opcional)"
-                      className="h-9 rounded-lg border border-neutral-300 px-3 text-xs"
-                    />
-                    <select
-                      value={sec.ctaTarget || 'competicoes'}
+                      value={m.team}
                       onChange={(e) =>
-                        updateCustomSection(sec.id, { ctaTarget: e.target.value as NavTab })
+                        setDraft((d) => ({
+                          ...d,
+                          committee: d.committee.map((c, i) =>
+                            i === idx ? { ...c, team: e.target.value } : c
+                          ),
+                        }))
                       }
-                      className="h-9 rounded-lg border border-neutral-300 px-3 text-xs"
+                      placeholder="Equipa"
+                      className="h-8 flex-1 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold"
+                    />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          committee: d.committee.filter((_, i) => i !== idx),
+                        }))
+                      }
+                      className="inline-flex h-7 w-7 items-center justify-center rounded text-neutral-400 hover:text-red-600"
                     >
-                      <option value="competicoes">Destino: Competições</option>
-                      <option value="classificacao">Destino: Classificação</option>
-                      <option value="calendario">Destino: Calendário</option>
-                      <option value="regulamento">Destino: Regulamento</option>
-                      <option value="inscricao">Destino: Inscrição</option>
-                      <option value="sobre">Destino: Sobre Nós</option>
-                    </select>
-                    <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-neutral-50 px-3 text-xs font-bold text-[#111317] hover:border-[#111317]">
-                      <Upload size={13} />
-                      <span>{sec.imageUrl ? 'Substituir imagem' : 'Carregar imagem'}</span>
+                      <Trash2 size={14} />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={m.role}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        committee: d.committee.map((c, i) =>
+                          i === idx ? { ...c, role: e.target.value } : c
+                        ),
+                      }))
+                    }
+                    placeholder="Função"
+                    className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold"
+                  />
+                  <input
+                    type="text"
+                    value={m.location}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        committee: d.committee.map((c, i) =>
+                          i === idx ? { ...c, location: e.target.value } : c
+                        ),
+                      }))
+                    }
+                    placeholder="Localização"
+                    className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2.5 text-xs"
+                  />
+                  <textarea
+                    rows={2}
+                    value={m.description}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        committee: d.committee.map((c, i) =>
+                          i === idx ? { ...c, description: e.target.value } : c
+                        ),
+                      }))
+                    }
+                    placeholder="Descrição"
+                    className="w-full rounded-lg border border-neutral-300 bg-white p-2 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ==================== 5. SECÇÕES DINÂMICAS & MENUS ==================== */}
+      {subTab === 'seccoes' && (
+        <div className="space-y-6">
+          {/* Secções Dinâmicas */}
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold text-[#111317]">Secções Dinâmicas</h3>
+                <p className="text-xs text-neutral-500">
+                  Adiciona blocos personalizados com texto, imagem e botão em qualquer página.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addCustomSection}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3.5 py-2 text-xs font-bold text-white"
+              >
+                <Plus size={14} />
+                <span>Nova Secção</span>
+              </button>
+            </div>
+
+            {(draft.customSections || []).length === 0 ? (
+              <div className="rounded-xl border border-dashed border-neutral-300 bg-[#f7f8fa] p-6 text-center text-xs text-neutral-500">
+                Ainda não existem secções personalizadas.
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {draft.customSections.map((sec) => (
+                  <div
+                    key={sec.id}
+                    className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-4 space-y-3"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <select
+                          value={sec.page}
+                          onChange={(e) =>
+                            updateCustomSection(sec.id, {
+                              page: e.target.value as CustomSection['page'],
+                            })
+                          }
+                          className="h-8 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold"
+                        >
+                          <option value="inicio">Página: Início</option>
+                          <option value="competicoes">Página: Competições</option>
+                          <option value="classificacao">Página: Classificação</option>
+                          <option value="calendario">Página: Calendário</option>
+                          <option value="regulamento">Página: Regulamento</option>
+                          <option value="sobre">Página: Sobre Nós</option>
+                        </select>
+                        <button
+                          type="button"
+                          onClick={() => updateCustomSection(sec.id, { visible: !sec.visible })}
+                          className={`inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-bold ${
+                            sec.visible
+                              ? 'bg-[#111317] text-white'
+                              : 'bg-neutral-200 text-neutral-600'
+                          }`}
+                        >
+                          {sec.visible ? <Eye size={13} /> : <EyeOff size={13} />}
+                          <span>{sec.visible ? 'Visível' : 'Oculta'}</span>
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeCustomSection(sec.id)}
+                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-white px-2.5 py-1 text-xs font-bold text-red-600 hover:bg-red-50"
+                      >
+                        <Trash2 size={13} />
+                        <span>Eliminar</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       <input
-                        type="file"
-                        accept="image/*"
-                        className="sr-only"
-                        onChange={(e) =>
-                          handleUploadImage(e, `sec-${sec.id}`, (url) =>
-                            updateCustomSection(sec.id, { imageUrl: url })
-                          )
-                        }
+                        type="text"
+                        value={sec.subtitle}
+                        onChange={(e) => updateCustomSection(sec.id, { subtitle: e.target.value })}
+                        placeholder="Subtítulo / Etiqueta"
+                        className="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs"
                       />
-                    </label>
+                      <input
+                        type="text"
+                        value={sec.title}
+                        onChange={(e) => updateCustomSection(sec.id, { title: e.target.value })}
+                        placeholder="Título da secção"
+                        className="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold"
+                      />
+                    </div>
+
+                    <textarea
+                      rows={2}
+                      value={sec.content}
+                      onChange={(e) => updateCustomSection(sec.id, { content: e.target.value })}
+                      placeholder="Conteúdo da secção..."
+                      className="w-full rounded-lg border border-neutral-300 bg-white p-2.5 text-xs"
+                    />
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 items-center">
+                      <input
+                        type="text"
+                        value={sec.ctaLabel || ''}
+                        onChange={(e) => updateCustomSection(sec.id, { ctaLabel: e.target.value })}
+                        placeholder="Texto do botão (opcional)"
+                        className="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs"
+                      />
+                      <select
+                        value={sec.ctaTarget || 'competicoes'}
+                        onChange={(e) =>
+                          updateCustomSection(sec.id, { ctaTarget: e.target.value as NavTab })
+                        }
+                        className="h-9 rounded-lg border border-neutral-300 bg-white px-3 text-xs"
+                      >
+                        <option value="competicoes">Destino: Competições</option>
+                        <option value="classificacao">Destino: Classificação</option>
+                        <option value="calendario">Destino: Calendário</option>
+                        <option value="regulamento">Destino: Regulamento</option>
+                        <option value="inscricao">Destino: Inscrição</option>
+                        <option value="sobre">Destino: Sobre Nós</option>
+                      </select>
+                      <label className="inline-flex h-9 cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 text-xs font-bold text-[#111317] hover:border-[#111317]">
+                        <Upload size={13} />
+                        <span>{sec.imageUrl ? 'Substituir imagem' : 'Carregar imagem'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="sr-only"
+                          onChange={(e) =>
+                            handleUploadImage(e, `sec-${sec.id}`, (url) =>
+                              updateCustomSection(sec.id, { imageUrl: url })
+                            )
+                          }
+                        />
+                      </label>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Menus & Botões de Navegação */}
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-sm font-extrabold text-[#111317]">Menus & Navegação Rápida</h3>
+                <p className="text-xs text-neutral-500">
+                  Altera os nomes, ordem e visibilidade dos botões de navegação em todas as páginas.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={addNavItem}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <Plus size={13} />
+                <span>Adicionar item</span>
+              </button>
+            </div>
+
+            <div className="space-y-2">
+              {draft.navItems.map((item) => (
+                <div
+                  key={item.id}
+                  className="grid grid-cols-1 md:grid-cols-12 items-center gap-2 rounded-xl border border-neutral-200 bg-[#f7f8fa] p-2.5"
+                >
+                  <input
+                    type="number"
+                    value={item.order}
+                    onChange={(e) => updateNavItem(item.id, { order: Number(e.target.value) || 1 })}
+                    className="md:col-span-1 h-8 rounded-lg border border-neutral-300 bg-white px-2 text-center text-xs font-bold"
+                  />
+                  <input
+                    type="text"
+                    value={item.label}
+                    onChange={(e) => updateNavItem(item.id, { label: e.target.value })}
+                    className="md:col-span-4 h-8 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold"
+                  />
+                  <select
+                    value={item.target}
+                    onChange={(e) => updateNavItem(item.id, { target: e.target.value as NavTab })}
+                    className="md:col-span-4 h-8 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs"
+                  >
+                    <option value="inicio">Início</option>
+                    <option value="competicoes">Competições</option>
+                    <option value="classificacao">Classificação</option>
+                    <option value="calendario">Calendário</option>
+                    <option value="regulamento">Regulamento</option>
+                    <option value="sobre">Sobre Nós</option>
+                    <option value="inscricao">Inscrição</option>
+                  </select>
+                  <label className="md:col-span-2 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
+                    <input
+                      type="checkbox"
+                      checked={item.visibleInHeader}
+                      onChange={(e) => updateNavItem(item.id, { visibleInHeader: e.target.checked })}
+                    />
+                    Visível
+                  </label>
+                  <div className="md:col-span-1 flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          navItems: d.navItems.filter((n) => n.id !== item.id),
+                        }))
+                      }
+                      className="inline-flex h-7 w-7 items-center justify-center rounded text-neutral-400 hover:text-red-600"
+                    >
+                      <Trash2 size={14} />
+                    </button>
                   </div>
                 </div>
               ))}
             </div>
-          )}
-        </div>
-      )}
-
-      {/* ==================== 5. MENUS & NAVEGAÇÃO ==================== */}
-      {subTab === 'menus' && (
-        <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <h3 className="text-sm font-extrabold text-[#111317]">Elementos de Navegação</h3>
-              <p className="text-xs text-neutral-500">
-                Define rótulos, ordem e visibilidade no cabeçalho e no rodapé.
-              </p>
-            </div>
-            <button
-              type="button"
-              onClick={addNavItem}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3 py-1.5 text-xs font-bold text-white"
-            >
-              <Plus size={13} />
-              <span>Adicionar item</span>
-            </button>
-          </div>
-
-          <div className="space-y-2.5">
-            {draft.navItems.map((item) => (
-              <div
-                key={item.id}
-                className="grid grid-cols-1 md:grid-cols-12 items-center gap-2.5 rounded-xl border border-neutral-200 bg-[#f7f8fa] p-3"
-              >
-                <input
-                  type="number"
-                  value={item.order}
-                  onChange={(e) => updateNavItem(item.id, { order: Number(e.target.value) || 1 })}
-                  className="md:col-span-1 h-9 rounded-lg border border-neutral-300 bg-white px-2 text-center text-xs font-bold"
-                  title="Ordem"
-                />
-                <input
-                  type="text"
-                  value={item.label}
-                  onChange={(e) => updateNavItem(item.id, { label: e.target.value })}
-                  className="md:col-span-3 h-9 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs font-bold"
-                />
-                <select
-                  value={item.target}
-                  onChange={(e) => updateNavItem(item.id, { target: e.target.value as NavTab })}
-                  className="md:col-span-3 h-9 rounded-lg border border-neutral-300 bg-white px-2.5 text-xs"
-                >
-                  <option value="inicio">Início</option>
-                  <option value="competicoes">Competições</option>
-                  <option value="classificacao">Classificação</option>
-                  <option value="calendario">Calendário</option>
-                  <option value="regulamento">Regulamento</option>
-                  <option value="sobre">Sobre Nós</option>
-                  <option value="inscricao">Inscrição</option>
-                </select>
-                <label className="md:col-span-2 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
-                  <input
-                    type="checkbox"
-                    checked={item.visibleInHeader}
-                    onChange={(e) => updateNavItem(item.id, { visibleInHeader: e.target.checked })}
-                  />
-                  Cabeçalho
-                </label>
-                <label className="md:col-span-2 inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-700">
-                  <input
-                    type="checkbox"
-                    checked={item.visibleInFooter}
-                    onChange={(e) => updateNavItem(item.id, { visibleInFooter: e.target.checked })}
-                  />
-                  Rodapé
-                </label>
-                <div className="md:col-span-1 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setDraft((d) => ({
-                        ...d,
-                        navItems: d.navItems.filter((n) => n.id !== item.id),
-                      }))
-                    }
-                    className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-400 hover:bg-red-50 hover:text-red-600"
-                    title="Eliminar item"
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       )}
@@ -1248,7 +1712,92 @@ export const AdminCmsPanel: React.FC<AdminCmsPanelProps> = ({ cms, onCmsUpdated 
             </div>
           </div>
 
-          {/* Regras */}
+          {/* Pilares do Regulamento */}
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-extrabold text-[#111317]">
+                Destaques do Regulamento (4 cartões de resumo)
+              </h3>
+              <button
+                type="button"
+                onClick={addRulePillar}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#111317] px-3 py-1.5 text-xs font-bold text-white"
+              >
+                <Plus size={13} />
+                <span>Novo Destaque</span>
+              </button>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              {rulesPillars.map((pil, idx) => (
+                <div
+                  key={pil.id}
+                  className="rounded-xl border border-neutral-200 bg-[#f7f8fa] p-3 space-y-2"
+                >
+                  <div className="flex items-center justify-between">
+                    <select
+                      value={pil.icon}
+                      onChange={(e) =>
+                        setDraft((d) => ({
+                          ...d,
+                          rulesPillars: rulesPillars.map((p, i) =>
+                            i === idx
+                              ? { ...p, icon: e.target.value as RulePillarItem['icon'] }
+                              : p
+                          ),
+                        }))
+                      }
+                      className="h-7 rounded border border-neutral-300 bg-white px-2 text-xs"
+                    >
+                      <option value="users">Equipa</option>
+                      <option value="clock">Relógio</option>
+                      <option value="shield">Escudo</option>
+                      <option value="trophy">Troféu</option>
+                    </select>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setDraft((d) => ({
+                          ...d,
+                          rulesPillars: rulesPillars.filter((_, i) => i !== idx),
+                        }))
+                      }
+                      className="text-neutral-400 hover:text-red-600"
+                    >
+                      <Trash2 size={13} />
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={pil.title}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        rulesPillars: rulesPillars.map((p, i) =>
+                          i === idx ? { ...p, title: e.target.value } : p
+                        ),
+                      }))
+                    }
+                    className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2 text-xs font-bold"
+                  />
+                  <input
+                    type="text"
+                    value={pil.desc}
+                    onChange={(e) =>
+                      setDraft((d) => ({
+                        ...d,
+                        rulesPillars: rulesPillars.map((p, i) =>
+                          i === idx ? { ...p, desc: e.target.value } : p
+                        ),
+                      }))
+                    }
+                    className="h-8 w-full rounded-lg border border-neutral-300 bg-white px-2 text-xs"
+                  />
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Secções de Regras */}
           <div className="rounded-xl border border-neutral-200 bg-white p-5 space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-extrabold text-[#111317]">Secções do Regulamento</h3>

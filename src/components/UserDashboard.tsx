@@ -244,62 +244,62 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   ];
 
   return (
-    <div className="relative overflow-hidden bg-[#07080a] text-white">
+    <div className="relative flex-1 overflow-hidden bg-[#07080a] text-white">
       <div className="arena-spotlight pointer-events-none absolute inset-0" aria-hidden="true" />
 
       {/* TOP PERSONAL HEADER */}
-      <section className="relative z-10 border-b border-white/10 pt-8 pb-8 sm:pt-10 sm:pb-10">
+      <section className="relative z-10 border-b border-white/10 py-5 sm:py-6">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5">
               {user.avatarUrl ? (
                 <img
                   src={user.avatarUrl}
                   alt={user.fullName}
-                  className="h-14 w-14 rounded-2xl object-cover ring-2 ring-white/25"
+                  className="h-12 w-12 rounded-2xl object-cover ring-2 ring-white/25"
                 />
               ) : (
-                <span className="inline-flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-white text-lg font-extrabold text-[#08090c]">
+                <span className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white text-base font-extrabold text-[#08090c]">
                   {getInitials(user.fullName)}
                 </span>
               )}
               <div>
-                <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-400">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-neutral-400">
                   <span>Minhas Estatísticas</span>
                   <span>·</span>
                   <span>{user.department}</span>
                 </div>
-                <h1 className="mt-0.5 text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+                <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
                   Olá, {user.fullName.split(' ')[0]}
                 </h1>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => onGoToRegister()}
-                className="btn-metallic inline-flex items-center gap-2 rounded-full px-4 py-2 text-xs sm:text-sm font-extrabold text-[#08090c]"
+                className="btn-metallic inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-extrabold text-[#08090c]"
               >
-                <Plus size={15} />
+                <Plus size={14} />
                 <span>Nova Inscrição</span>
               </button>
               {user.role === 'admin' && (
                 <button
                   type="button"
                   onClick={() => onNavigate('admin')}
-                  className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/[0.06] px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:border-white/50 hover:bg-white/[0.12]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.06] px-3.5 py-2 text-xs font-semibold text-white hover:border-white/50 hover:bg-white/[0.12]"
                 >
-                  <Shield size={15} />
+                  <Shield size={14} />
                   <span>Administração</span>
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 px-3.5 py-2 text-xs sm:text-sm font-semibold text-neutral-300 hover:border-white/40 hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 px-3 py-2 text-xs font-semibold text-neutral-300 hover:border-white/40 hover:text-white"
               >
-                <LogOut size={15} />
+                <LogOut size={14} />
                 <span>Sair</span>
               </button>
             </div>
@@ -307,8 +307,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
         </div>
       </section>
 
-      <section className="relative z-10 py-8 sm:py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+      <section className="relative z-10 py-5 sm:py-6">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
           {/* SUB-NAVIGATION BAR */}
           <div className="rounded-2xl border border-white/12 bg-[#111318] p-1.5">
             <div className="flex flex-wrap gap-1">
