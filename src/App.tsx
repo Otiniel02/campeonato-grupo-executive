@@ -342,7 +342,6 @@ export function App() {
         {(activeTab === 'entrar' || activeTab === 'registar') && (
           <AuthPages
             mode={activeTab}
-            logoUrl={cms.brand.logoUrl}
             authCopy={cms.pages.auth}
             games={cms.games}
             publicSettings={publicSettings}

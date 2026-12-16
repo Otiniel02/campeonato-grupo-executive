@@ -13,11 +13,9 @@ import {
 import { DEPARTMENTS } from '../data/championshipData';
 import { loginUserApi, registerUserApi } from '../services/api';
 import { GameId, GameInfo, NavTab, PublicSettings, User } from '../types';
-import { ExecutiveLogo } from './ExecutiveLogo';
 
 interface AuthPageProps {
   mode: 'entrar' | 'registar';
-  logoUrl: string;
   authCopy?: {
     loginTitle: string;
     loginSubtitle: string;
@@ -32,7 +30,6 @@ interface AuthPageProps {
 
 export const AuthPages: React.FC<AuthPageProps> = ({
   mode,
-  logoUrl,
   authCopy,
   games,
   publicSettings,
@@ -119,10 +116,6 @@ export const AuthPages: React.FC<AuthPageProps> = ({
       <div className="relative z-10 w-full max-w-md mx-auto">
         <div className="rounded-2xl border border-white/15 bg-[#111318] p-5 sm:p-7 shadow-[0_24px_70px_rgba(0,0,0,0.7)]">
           <div className="mb-5 text-center">
-            <div className="mb-3 flex justify-center">
-              <ExecutiveLogo inverted logoUrl={logoUrl} className="h-7" />
-            </div>
-
             {mode === 'entrar' ? (
               <>
                 <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
