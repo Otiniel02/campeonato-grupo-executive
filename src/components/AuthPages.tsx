@@ -42,6 +42,7 @@ export const AuthPages: React.FC<AuthPageProps> = ({
 
   const [fullName, setFullName] = useState('');
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
+  const [customDepartment, setCustomDepartment] = useState('');
   const [favoriteGame, setFavoriteGame] = useState<GameId>('matraquilhos');
   const [confirmPassword, setConfirmPassword] = useState('');
 
@@ -92,11 +93,13 @@ export const AuthPages: React.FC<AuthPageProps> = ({
 
     setLoading(true);
     try {
+      const finalDepartment =
+        department === 'Outro' ? customDepartment.trim() || 'Outro' : department;
       const user = await registerUserApi({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
-        department,
+        department: finalDepartment,
         favoriteGame,
       });
       onAuthSuccess(user);
@@ -331,6 +334,21 @@ export const AuthPages: React.FC<AuthPageProps> = ({
                       </select>
                     </div>
                   </div>
+
+                  {department === 'Outro' && (
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-neutral-200">
+                        Especifica o departamento
+                      </label>
+                      <input
+                        type="text"
+                        value={customDepartment}
+                        onChange={(e) => setCustomDepartment(e.target.value)}
+                        placeholder="Ex.: Produção Audiovisual"
+                        className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none focus:border-white/60"
+                      />
+                    </div>
+                  )}
 
                   <div>
                     <label className="mb-1 block text-xs font-bold text-neutral-200">

@@ -88,21 +88,25 @@ export const GAMES: GameInfo[] = [
 ];
 
 export const DEPARTMENTS: string[] = [
-  'Tecnologia (TI)',
-  'Direção & Estratégia',
-  'Comercial & Vendas',
-  'Operações & Logística',
-  'Marketing & Comunicação',
+  'Direcção',
+  'Administrativo',
   'Recursos Humanos',
-  'Financeiro & Jurídico',
-  'Design & Produto',
+  'Finanças',
+  'Criativa',
+  'Relações Públicas',
+  'Web',
+  'Redes Sociais',
+  'Media',
+  'Atendimento ao Cliente',
+  'Serviços Gerais',
+  'Outro',
 ];
 
 export const COLLEAGUES: Colleague[] = [
   {
     id: 'tiago-martins',
     name: 'Tiago Martins',
-    department: 'Tecnologia (TI)',
+    department: 'Web',
     email: 'tiago.martins@grupoexecutive.pt',
     avatarUrl: '/images/avatar-tiago.png',
     initials: 'TM',
@@ -111,7 +115,7 @@ export const COLLEAGUES: Colleague[] = [
   {
     id: 'mariana-costa',
     name: 'Mariana Costa',
-    department: 'Design & Produto',
+    department: 'Criativa',
     email: 'mariana.costa@grupoexecutive.pt',
     initials: 'MC',
     avatarBg: 'linear-gradient(135deg, #1f2937, #4b5563)',
@@ -119,7 +123,7 @@ export const COLLEAGUES: Colleague[] = [
   {
     id: 'diogo-ferreira',
     name: 'Diogo Ferreira',
-    department: 'Tecnologia (TI)',
+    department: 'Web',
     email: 'diogo.ferreira@grupoexecutive.pt',
     initials: 'DF',
     avatarBg: 'linear-gradient(135deg, #4b5563, #1f2937)',
@@ -127,7 +131,7 @@ export const COLLEAGUES: Colleague[] = [
   {
     id: 'ines-oliveira',
     name: 'Inês Oliveira',
-    department: 'Marketing & Comunicação',
+    department: 'Redes Sociais',
     email: 'ines.oliveira@grupoexecutive.pt',
     initials: 'IO',
     avatarBg: 'linear-gradient(135deg, #6b7280, #374151)',
@@ -135,7 +139,7 @@ export const COLLEAGUES: Colleague[] = [
   {
     id: 'rui-almeida',
     name: 'Rui Almeida',
-    department: 'Operações & Logística',
+    department: 'Media',
     email: 'rui.almeida@grupoexecutive.pt',
     initials: 'RA',
     avatarBg: 'linear-gradient(135deg, #374151, #111827)',
@@ -151,7 +155,7 @@ export const COLLEAGUES: Colleague[] = [
   {
     id: 'joao-pereira',
     name: 'João Pereira',
-    department: 'Comercial & Vendas',
+    department: 'Atendimento ao Cliente',
     email: 'joao.pereira@grupoexecutive.pt',
     initials: 'JP',
     avatarBg: 'linear-gradient(135deg, #4b5563, #1f2937)',
@@ -159,7 +163,7 @@ export const COLLEAGUES: Colleague[] = [
   {
     id: 'sofia-rodrigues',
     name: 'Sofia Rodrigues',
-    department: 'Financeiro & Jurídico',
+    department: 'Finanças',
     email: 'sofia.rodrigues@grupoexecutive.pt',
     initials: 'SR',
     avatarBg: 'linear-gradient(135deg, #525866, #1d2128)',

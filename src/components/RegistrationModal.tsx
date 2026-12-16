@@ -66,7 +66,12 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   onNavigate,
 }) => {
   const [fullName, setFullName] = useState(currentUser?.fullName || '');
-  const [department, setDepartment] = useState(currentUser?.department || DEPARTMENTS[0]);
+  const [department, setDepartment] = useState(
+    currentUser?.department && DEPARTMENTS.includes(currentUser.department)
+      ? currentUser.department
+      : DEPARTMENTS[0]
+  );
+  const [customDepartment, setCustomDepartment] = useState('');
   const [participationType, setParticipationType] = useState<ParticipationType>('dupla');
   const [partnerName, setPartnerName] = useState('');
   const [partnerMenuOpen, setPartnerMenuOpen] = useState(false);
@@ -88,7 +93,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       setCopied(false);
       if (currentUser) {
         setFullName(currentUser.fullName);
-        setDepartment(currentUser.department);
+        if (DEPARTMENTS.includes(currentUser.department)) {
+          setDepartment(currentUser.department);
+          setCustomDepartment('');
+        } else {
+          setDepartment('Outro');
+          setCustomDepartment(currentUser.department);
+        }
       }
     }
   }, [isOpen, currentUser]);
@@ -158,12 +169,14 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
+    const finalDepartment =
+      department === 'Outro' ? customDepartment.trim() || 'Outro' : department;
     const finalParticipation: ParticipationType = isDoublesGame ? participationType : 'individual';
     setSubmitting(true);
     try {
       const saved = await onSubmitRegistration({
         fullName: trimmedName,
-        department,
+        department: finalDepartment,
         gameId: selectedGame,
         participationType: finalParticipation,
         partnerName:
@@ -467,6 +480,25 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                       </select>
                     </div>
                   </div>
+
+                  {department === 'Outro' && (
+                    <div>
+                      <label
+                        htmlFor="modal-customDepartment"
+                        className="mb-1.5 block text-xs font-bold text-neutral-200"
+                      >
+                        Especifica o departamento
+                      </label>
+                      <input
+                        id="modal-customDepartment"
+                        type="text"
+                        value={customDepartment}
+                        onChange={(e) => setCustomDepartment(e.target.value)}
+                        placeholder="Ex.: Produção Audiovisual"
+                        className="h-11 w-full rounded-xl border border-white/15 bg-white/[0.05] px-3.5 text-sm font-medium text-white placeholder-neutral-500 outline-none transition-all focus:border-white/60"
+                      />
+                    </div>
+                  )}
 
                   {/* Conditional Doubles vs Individual */}
                   {isDoublesGame ? (

@@ -542,6 +542,9 @@ export const AdminUsersPanel: React.FC<AdminUsersPanelProps> = ({
                     onChange={(e) => setDepartment(e.target.value)}
                     className="h-10 w-full rounded-lg border border-neutral-300 bg-white px-3 text-xs font-medium"
                   >
+                    {!DEPARTMENTS.includes(department) && department && (
+                      <option value={department}>{department}</option>
+                    )}
                     {DEPARTMENTS.map((d) => (
                       <option key={d} value={d}>
                         {d}

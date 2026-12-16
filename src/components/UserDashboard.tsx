@@ -932,6 +932,9 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                             onChange={(e) => setDepartment(e.target.value)}
                             className="h-10 w-full rounded-xl border border-white/15 bg-[#171a22] px-3 text-sm font-medium text-white outline-none focus:border-white/60"
                           >
+                            {!DEPARTMENTS.includes(department) && department && (
+                              <option value={department}>{department}</option>
+                            )}
                             {DEPARTMENTS.map((d) => (
                               <option key={d} value={d}>
                                 {d}

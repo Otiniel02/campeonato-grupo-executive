@@ -21,6 +21,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
+import { DEPARTMENTS } from '../data/championshipData';
 import { submitContactApi } from '../services/api';
 import { CmsConfig, NavTab, User } from '../types';
 import { CustomSectionsRenderer } from './CustomSectionsRenderer';
@@ -158,7 +159,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
                 <div className="lg:col-span-5 grid grid-cols-2 gap-3">
                   {[
                     { value: String(games.length), label: 'Modalidades', icon: Award },
-                    { value: '8', label: 'Departamentos', icon: Building2 },
+                    { value: String(DEPARTMENTS.length - 1), label: 'Departamentos', icon: Building2 },
                     { value: String(participantsCount), label: 'Inscrições Activas', icon: Users },
                     { value: '100%', label: 'Desportivismo', icon: Handshake },
                   ].map((stat) => {
