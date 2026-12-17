@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { ShieldAlert } from 'lucide-react';
 import { AboutPage } from './components/AboutPage';
 import { AuthPages } from './components/AuthPages';
+import { Footer } from './components/Footer';
 import { HomePage } from './components/HomePage';
 import { ConfirmationModal, RulesModal } from './components/Modals';
 import { Navbar } from './components/Navbar';
@@ -378,6 +379,8 @@ export function App() {
           />
         )}
       </main>
+
+      <Footer />
 
       {/* Smooth Gamified Registration Modal */}
       <RegistrationModal

@@ -20,6 +20,7 @@ import { fetchAdminOverviewApi } from '../../services/api';
 import { AdminOverviewData, CmsConfig, NavTab, PublicSettings, User } from '../../types';
 import { HorizontalBarChart } from '../Charts';
 import { ExecutiveLogo } from '../ExecutiveLogo';
+import { Footer } from '../Footer';
 import { AdminCmsPanel } from './AdminCmsPanel';
 import { AdminResultsPanel } from './AdminResultsPanel';
 import { AdminSettingsPanel } from './AdminSettingsPanel';
@@ -474,6 +475,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             />
           )}
         </main>
+
+        <Footer variant="light" />
       </div>
     </div>
   );
