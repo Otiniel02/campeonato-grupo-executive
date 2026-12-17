@@ -277,7 +277,11 @@ async function ensureSetting(key, defaultValue, nowIso) {
 }
 
 async function ensureMysqlColumn(table, column, definition) {
-  const cols = await queryAll(`SHOW COLUMNS FROM ${table} LIKE ?`, [column]);
+  const cols = await queryAll(
+    `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?`,
+    [table, column]
+  );
   if (!cols || cols.length === 0) {
     await execStatements([`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`]);
   }

@@ -127,19 +127,21 @@ function tryServeFrontend(req, res, pathname) {
   const resolved = path.resolve(DIST_DIR, `.${safePath}`);
 
   if (resolved.startsWith(DIST_DIR) && fs.existsSync(resolved) && fs.statSync(resolved).isFile()) {
+    const isHtml = path.extname(resolved).toLowerCase() === '.html';
     const isImmutable = pathname.startsWith('/assets/');
-    serveStaticFile(
-      res,
-      resolved,
-      isImmutable ? 'public, max-age=31536000, immutable' : 'public, max-age=3600'
-    );
+    const cacheHeader = isHtml
+      ? 'no-cache, no-store, must-revalidate'
+      : isImmutable
+        ? 'public, max-age=31536000, immutable'
+        : 'public, max-age=3600';
+    serveStaticFile(res, resolved, cacheHeader);
     return true;
   }
 
   // SPA fallback para rotas de cliente sem extensão
   const indexFile = path.join(DIST_DIR, 'index.html');
   if (!path.extname(pathname) && fs.existsSync(indexFile)) {
-    serveStaticFile(res, indexFile, 'no-cache');
+    serveStaticFile(res, indexFile, 'no-cache, no-store, must-revalidate');
     return true;
   }
 
