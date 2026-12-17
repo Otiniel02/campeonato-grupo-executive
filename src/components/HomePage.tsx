@@ -93,16 +93,15 @@ export const HomePage: React.FC<HomePageProps> = ({
   const heroAccentImageUrl = brand.heroAccentImageUrl || '/images/xadrez-hd.jpg';
   const deadlineLabel = formatDeadlinePt(publicSettings.registrationDeadline);
 
-  // Build seamless continuous track (always wide enough even when 1 real user registers)
+  // Each participant appears once per seamless cycle (real users first + remaining fictitious users)
   const profiles = showcase.profiles || [];
   const halfTrack = React.useMemo(() => {
-    if (profiles.length === 0) return [];
-    const repeatCount = Math.max(1, Math.ceil(10 / profiles.length));
-    const list: typeof profiles = [];
-    for (let i = 0; i < repeatCount; i += 1) {
-      list.push(...profiles);
-    }
-    return list;
+    const seen = new Set<string>();
+    return profiles.filter((p) => {
+      if (seen.has(p.id)) return false;
+      seen.add(p.id);
+      return true;
+    });
   }, [profiles]);
 
   const standings = showcase.standings || [];

@@ -16,14 +16,16 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { COLLEAGUES, DEPARTMENTS } from '../data/championshipData';
+import { COLLEAGUES, DEPARTMENTS, getInitials } from '../data/championshipData';
 import {
   CmsConfig,
+  Colleague,
   ExperienceLevel,
   GameId,
   NavTab,
   ParticipationType,
   PublicSettings,
+  RankingEntry,
   Registration,
   User,
 } from '../types';
@@ -37,6 +39,7 @@ interface RegistrationModalProps {
   publicSettings: PublicSettings;
   currentUser: User | null;
   registrations: Registration[];
+  showcaseStandings?: RankingEntry[];
   onSubmitRegistration: (
     reg: Omit<Registration, 'id' | 'code' | 'createdAt'>
   ) => Promise<Registration>;
@@ -60,6 +63,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   publicSettings,
   currentUser,
   registrations,
+  showcaseStandings,
   onSubmitRegistration,
   onClose,
   onOpenRulesModal,
@@ -132,10 +136,27 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   const currentCount = registrations.filter((r) => r.gameId === currentGame.id).length;
   const occupancyPct = Math.min(100, Math.round((currentCount / Math.max(1, currentGame.maxSlots)) * 100));
 
-  const selectedColleague = COLLEAGUES.find(
+  const colleaguePool: Colleague[] =
+    showcaseStandings && showcaseStandings.length > 0
+      ? showcaseStandings
+          .filter((entry) => !currentUser || entry.userId !== currentUser.id)
+          .map((entry) => ({
+            id: entry.userId,
+            name: entry.fullName,
+            department: entry.company
+              ? `${entry.department} · ${entry.company}`
+              : entry.department,
+            email: '',
+            avatarUrl: entry.avatarUrl || undefined,
+            initials: getInitials(entry.fullName),
+            avatarBg: 'linear-gradient(135deg, #2e333d, #111317)',
+          }))
+      : COLLEAGUES;
+
+  const selectedColleague = colleaguePool.find(
     (c) => c.name.toLowerCase() === partnerName.trim().toLowerCase()
   );
-  const filteredColleagues = COLLEAGUES.filter(
+  const filteredColleagues = colleaguePool.filter(
     (c) =>
       c.name.toLowerCase().includes(partnerQuery.toLowerCase()) ||
       c.department.toLowerCase().includes(partnerQuery.toLowerCase())
@@ -612,16 +633,29 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                                         : 'text-neutral-200 hover:bg-white/10'
                                     }`}
                                   >
-                                    <div>
-                                      <div>{col.name}</div>
-                                      <div
-                                        className={`text-[10px] ${
-                                          partnerName === col.name
-                                            ? 'text-neutral-600'
-                                            : 'text-neutral-400'
-                                        }`}
-                                      >
-                                        {col.department}
+                                    <div className="flex items-center gap-2.5 min-w-0">
+                                      {col.avatarUrl ? (
+                                        <img
+                                          src={col.avatarUrl}
+                                          alt={col.name}
+                                          className="h-7 w-7 shrink-0 rounded-full object-cover ring-1 ring-white/20"
+                                        />
+                                      ) : (
+                                        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white/15 text-[10px] font-extrabold text-white">
+                                          {col.initials}
+                                        </span>
+                                      )}
+                                      <div className="min-w-0">
+                                        <div className="truncate">{col.name}</div>
+                                        <div
+                                          className={`truncate text-[10px] ${
+                                            partnerName === col.name
+                                              ? 'text-neutral-600'
+                                              : 'text-neutral-400'
+                                          }`}
+                                        >
+                                          {col.department}
+                                        </div>
                                       </div>
                                     </div>
                                     {partnerName === col.name && <Check size={14} />}

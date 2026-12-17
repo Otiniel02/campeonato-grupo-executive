@@ -1043,7 +1043,34 @@ export async function setRankingAdjustment(userId, bonusPoints, reason = '') {
   }
 }
 
-export async function computeRankings(gameId = 'todos') {
+function getRemainingFictitiousEmployees(realUsersCount) {
+  const remainingCount = Math.max(0, FICTITIOUS_EMPLOYEES.length - Number(realUsersCount || 0));
+  return FICTITIOUS_EMPLOYEES.slice(0, remainingCount);
+}
+
+function mapFictitiousToRanking(e) {
+  return {
+    rank: 0,
+    userId: e.id,
+    fullName: e.fullName,
+    company: e.company,
+    department: e.department,
+    avatarUrl: e.avatarUrl,
+    played: e.played,
+    wins: e.wins,
+    draws: e.draws,
+    losses: e.losses,
+    matchPoints: e.points,
+    bonusPoints: 0,
+    points: e.points,
+    winRate: e.winRate,
+    bestGame: e.bestGame,
+    streak: e.wins > 0 ? Math.min(3, e.wins) : 0,
+    recentForm: [],
+  };
+}
+
+export async function computeRankings(gameId = 'todos', { includeFictitious = false } = {}) {
   const users = await queryAll(
     "SELECT id, full_name, company, department, avatar_url, favorite_game FROM users WHERE status = 'active' AND role != 'admin'"
   );
@@ -1132,6 +1159,14 @@ export async function computeRankings(gameId = 'todos') {
     });
   }
 
+  if (includeFictitious) {
+    const remainingFictitious = getRemainingFictitiousEmployees(users.length);
+    for (const emp of remainingFictitious) {
+      if (gameId !== 'todos' && emp.bestGame !== gameId) continue;
+      rows.push(mapFictitiousToRanking(emp));
+    }
+  }
+
   rows.sort((a, b) => {
     if (b.points !== a.points) return b.points - a.points;
     if (b.wins !== a.wins) return b.wins - a.wins;
@@ -1151,45 +1186,27 @@ export async function getPublicShowcaseData() {
     "SELECT id, full_name, company, department, avatar_url FROM users WHERE status = 'active' AND role != 'admin' ORDER BY created_at DESC"
   );
 
-  // Automatic elimination: as soon as at least 1 real user registers, all 10 fictitious employees are eliminated
-  if (realUsers.length === 0) {
-    return {
-      isDemoMode: true,
-      profiles: FICTITIOUS_EMPLOYEES.map((e) => ({
-        id: e.id,
-        fullName: e.fullName,
-        avatarUrl: e.avatarUrl,
-      })),
-      standings: FICTITIOUS_EMPLOYEES.map((e, idx) => ({
-        rank: idx + 1,
-        userId: e.id,
-        fullName: e.fullName,
-        company: e.company,
-        department: e.department,
-        avatarUrl: e.avatarUrl,
-        played: e.played,
-        wins: e.wins,
-        draws: e.draws,
-        losses: e.losses,
-        matchPoints: e.points,
-        bonusPoints: 0,
-        points: e.points,
-        winRate: e.winRate,
-        bestGame: e.bestGame,
-        streak: e.wins > 0 ? Math.min(3, e.wins) : 0,
-        recentForm: [],
-      })),
-    };
-  }
+  // Eliminação progressiva 1-a-1: cada utilizador real elimina 1 perfil fictício
+  const remainingFictitious = getRemainingFictitiousEmployees(realUsers.length);
 
-  const standings = await computeRankings('todos');
-  return {
-    isDemoMode: false,
-    profiles: realUsers.map((u) => ({
+  const profiles = [
+    ...realUsers.map((u) => ({
       id: u.id,
       fullName: u.full_name,
       avatarUrl: u.avatar_url || null,
     })),
+    ...remainingFictitious.map((e) => ({
+      id: e.id,
+      fullName: e.fullName,
+      avatarUrl: e.avatarUrl,
+    })),
+  ];
+
+  const standings = await computeRankings('todos', { includeFictitious: true });
+
+  return {
+    isDemoMode: remainingFictitious.length > 0,
+    profiles,
     standings,
   };
 }

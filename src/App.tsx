@@ -12,7 +12,11 @@ import { RulesPage } from './components/RulesPage';
 import { CalendarPage, CompetitionsPage } from './components/SecondaryPages';
 import { UserDashboard } from './components/UserDashboard';
 import { AdminDashboard } from './components/admin/AdminDashboard';
-import { DEFAULT_CMS_FALLBACK, DEFAULT_PUBLIC_SETTINGS } from './data/championshipData';
+import {
+  DEFAULT_CMS_FALLBACK,
+  DEFAULT_PUBLIC_SETTINGS,
+  DEFAULT_PUBLIC_SHOWCASE,
+} from './data/championshipData';
 import {
   createRegistrationApi,
   deleteRegistrationApi,
@@ -81,11 +85,7 @@ export function App() {
   const [publicSettings, setPublicSettings] = useState<PublicSettings>(DEFAULT_PUBLIC_SETTINGS);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [topRankings, setTopRankings] = useState<RankingEntry[]>([]);
-  const [showcase, setShowcase] = useState<PublicShowcaseData>({
-    isDemoMode: true,
-    profiles: [],
-    standings: [],
-  });
+  const [showcase, setShowcase] = useState<PublicShowcaseData>(DEFAULT_PUBLIC_SHOWCASE);
   const [loadingRegistrations, setLoadingRegistrations] = useState(true);
 
   const [confirmedReg, setConfirmedReg] = useState<Registration | null>(null);
@@ -388,6 +388,7 @@ export function App() {
         publicSettings={publicSettings}
         currentUser={user}
         registrations={registrations}
+        showcaseStandings={showcase.standings}
         onSubmitRegistration={handleSubmitRegistration}
         onClose={() => setRegistrationModalOpen(false)}
         onOpenRulesModal={() => setRulesModalOpen(true)}

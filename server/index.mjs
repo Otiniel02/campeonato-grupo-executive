@@ -287,7 +287,7 @@ export const server = http.createServer(async (req, res) => {
       const user = await requireAuth(req, res);
       if (!user) return;
       const game = url.searchParams.get('game') || 'todos';
-      const rankings = await computeRankings(game);
+      const rankings = await computeRankings(game, { includeFictitious: true });
       return sendJson(res, 200, { game, rankings });
     }
 
