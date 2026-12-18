@@ -76,6 +76,10 @@ function getInitialTabFromUrl(): NavTab {
 export function App() {
   const [activeTab, setActiveTab] = useState<NavTab>(getInitialTabFromUrl);
   const [postAuthRedirect, setPostAuthRedirect] = useState<NavTab | null>(null);
+  const [dashboardSectionRequest, setDashboardSectionRequest] = useState<{
+    section: 'resumo' | 'perfil';
+    seq: number;
+  }>({ section: 'resumo', seq: 0 });
   const [selectedGame, setSelectedGame] = useState<GameId>('matraquilhos');
   const [registrationModalOpen, setRegistrationModalOpen] = useState(false);
 
@@ -155,6 +159,9 @@ export function App() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
+      if (tab === 'painel') {
+        setDashboardSectionRequest((prev) => ({ section: 'resumo', seq: prev.seq + 1 }));
+      }
       setActiveTab(tab);
       const targetPath = TAB_TO_PATH[tab] || '/';
       if (window.location.pathname !== targetPath) {
@@ -164,6 +171,23 @@ export function App() {
     },
     [authReady, user]
   );
+
+  const handleOpenProfile = useCallback(() => {
+    if (authReady && !user) {
+      setPostAuthRedirect('painel');
+      setDashboardSectionRequest((prev) => ({ section: 'perfil', seq: prev.seq + 1 }));
+      setActiveTab('entrar');
+      window.history.pushState({}, '', TAB_TO_PATH.entrar);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    setDashboardSectionRequest((prev) => ({ section: 'perfil', seq: prev.seq + 1 }));
+    setActiveTab('painel');
+    if (window.location.pathname !== TAB_TO_PATH.painel) {
+      window.history.pushState({}, '', TAB_TO_PATH.painel);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [authReady, user]);
 
   useEffect(() => {
     if (!authReady) return;
@@ -280,6 +304,7 @@ export function App() {
         publicSettings={publicSettings}
         user={user}
         onSelectTab={navigate}
+        onOpenProfile={handleOpenProfile}
         onLogout={handleLogout}
       />
 
@@ -368,6 +393,8 @@ export function App() {
           <UserDashboard
             user={user}
             cms={cms}
+            requestedSection={dashboardSectionRequest.section}
+            sectionRequestSeq={dashboardSectionRequest.seq}
             onUserUpdated={(updated) => {
               setUser(updated);
               refreshPublicData(true);

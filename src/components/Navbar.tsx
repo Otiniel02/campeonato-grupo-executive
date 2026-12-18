@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import {
   BarChart3,
   ChevronDown,
+  Edit3,
   LayoutDashboard,
   LogOut,
   Shield,
@@ -18,6 +19,7 @@ interface NavbarProps {
   publicSettings: PublicSettings;
   user: User | null;
   onSelectTab: (tab: NavTab) => void;
+  onOpenProfile: () => void;
   onLogout: () => Promise<void>;
 }
 
@@ -27,6 +29,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   publicSettings,
   user,
   onSelectTab,
+  onOpenProfile,
   onLogout,
 }) => {
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -119,9 +122,22 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <div className="dropdown-enter absolute right-0 top-[calc(100%+10px)] w-56 rounded-2xl border border-white/15 bg-[#111317] p-1.5 text-white shadow-2xl">
                     <div className="border-b border-white/10 px-3 py-2.5">
                       <div className="truncate text-xs font-bold text-white">{user.fullName}</div>
-                      <div className="truncate text-[11px] text-neutral-400">{user.department}</div>
+                      <div className="truncate text-[11px] text-neutral-400">
+                        {user.company ? `${user.company} · ${user.department}` : user.department}
+                      </div>
                     </div>
                     <div className="py-1 space-y-0.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          onOpenProfile();
+                        }}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-semibold text-neutral-100 hover:bg-white/10"
+                      >
+                        <Edit3 size={14} />
+                        <span>Editar Perfil</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => handleNav('painel')}

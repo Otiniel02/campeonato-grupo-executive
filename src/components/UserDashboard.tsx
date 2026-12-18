@@ -47,6 +47,8 @@ import { QuickNavBar } from './QuickNavBar';
 interface UserDashboardProps {
   user: User;
   cms: CmsConfig;
+  requestedSection?: DashboardSection;
+  sectionRequestSeq?: number;
   onUserUpdated: (user: User) => void;
   onLogout: () => Promise<void>;
   onNavigate: (tab: NavTab) => void;
@@ -54,18 +56,20 @@ interface UserDashboardProps {
   onRegistrationsChanged: () => void;
 }
 
-type DashboardSection = 'resumo' | 'historico' | 'classificacao' | 'perfil';
+export type DashboardSection = 'resumo' | 'historico' | 'classificacao' | 'perfil';
 
 export const UserDashboard: React.FC<UserDashboardProps> = ({
   user,
   cms,
+  requestedSection = 'resumo',
+  sectionRequestSeq = 0,
   onUserUpdated,
   onLogout,
   onNavigate,
   onGoToRegister,
   onRegistrationsChanged,
 }) => {
-  const [section, setSection] = useState<DashboardSection>('resumo');
+  const [section, setSection] = useState<DashboardSection>(requestedSection);
   const [data, setData] = useState<UserDashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -114,6 +118,10 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   useEffect(() => {
     loadDashboard();
   }, [user.id]);
+
+  useEffect(() => {
+    setSection(requestedSection);
+  }, [requestedSection, sectionRequestSeq]);
 
   useEffect(() => {
     setFullName(user.fullName);
